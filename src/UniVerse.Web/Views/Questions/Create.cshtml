@@ -1,0 +1,110 @@
+@model CreateQuestionViewModel
+@{
+    ViewData["Title"] = "Yeni Soru Sor";
+    var categories = (List<CategoryItem>)ViewBag.Categories;
+    var cities = (List<CityItem>)ViewBag.Cities;
+    var universities = (List<UniversityItem>)ViewBag.Universities;
+    var departments = (List<DepartmentOptionItem>)ViewBag.Departments;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="uv-card p-4">
+            <h4 class="fw-bold mb-1"><i class="bi bi-patch-question-fill text-primary me-2"></i>Topluluğa Yeni Soru Sor</h4>
+            <p class="text-muted small mb-3">
+                Bu form gönderildiğinde <code>CALL sp_create_question_with_tags(...)</code> saklı yordamı çalışır; etiketler yoksa otomatik oluşturulur ve 3NF kapsam kısıtına uygun kaydedilir.
+            </p>
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Soru Başlığı (En az 10 karakter)</label>
+                    <input asp-for="Title" class="form-control" placeholder="Örn: Esentepe kampüsüne sabah en hızlı nasıl ulaşabilirim?" />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Kategori</label>
+                        <select asp-for="CategoryId" class="form-select">
+                            @foreach (var c in categories)
+                            {
+                                <option value="@c.CategoryId">@(c.ParentCategoryId != null ? "↳ " : "")@c.CategoryName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Hedef Kapsam (Scope)</label>
+                        <select asp-for="ScopeType" id="scopeSelect" class="form-select" onchange="toggleScopeTarget()">
+                            <option value="GENERAL">Tüm Türkiye Üniversiteleri (Genel)</option>
+                            <option value="CITY">Belirli Bir Şehirdeki Öğrenciler</option>
+                            <option value="UNIVERSITY">Belirli Bir Üniversitedeki Öğrenciler</option>
+                            <option value="DEPARTMENT">Belirli Bir Bölümdeki Öğrenciler</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="cityBox" class="mb-3 d-none">
+                    <label class="form-label fw-semibold small">Hedef Şehir Seçin</label>
+                    <select asp-for="TargetCityId" class="form-select">
+                        @foreach (var c in cities)
+                        {
+                            <option value="@c.CityId">@c.CityName (@c.PlateCode)</option>
+                        }
+                    </select>
+                </div>
+
+                <div id="uniBox" class="mb-3 d-none">
+                    <label class="form-label fw-semibold small">Hedef Üniversite Seçin</label>
+                    <select asp-for="TargetUniversityId" class="form-select">
+                        @foreach (var u in universities)
+                        {
+                            <option value="@u.UniversityId">@u.UniversityName (@u.CityName)</option>
+                        }
+                    </select>
+                </div>
+
+                <div id="deptBox" class="mb-3 d-none">
+                    <label class="form-label fw-semibold small">Hedef Bölüm Seçin</label>
+                    <select asp-for="TargetDepartmentId" class="form-select">
+                        @foreach (var d in departments)
+                        {
+                            <option value="@d.DepartmentId">@d.UniversityName — @d.DepartmentName</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Soru Detayı (En az 20 karakter)</label>
+                    <textarea asp-for="Body" rows="5" class="form-control" placeholder="Sorunuzu detaylı açıklayın..."></textarea>
+                    <span asp-validation-for="Body" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold small">Etiketler (Virgülle ayırın)</label>
+                    <input asp-for="TagsCsv" class="form-control" placeholder="Örn: kyk-yurt, ulasim, serdivan" />
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary fw-semibold px-4">Soruyu Yayınla</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleScopeTarget() {
+            const val = document.getElementById('scopeSelect').value;
+            document.getElementById('cityBox').classList.toggle('d-none', val !== 'CITY');
+            document.getElementById('uniBox').classList.toggle('d-none', val !== 'UNIVERSITY');
+            document.getElementById('deptBox').classList.toggle('d-none', val !== 'DEPARTMENT');
+        }
+        toggleScopeTarget();
+    </script>
+}

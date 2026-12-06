@@ -1,0 +1,74 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Kullanıcı Giriş Paneli";
+}
+
+<div class="row justify-content-center g-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="uv-card p-4">
+            <h4 class="fw-bold mb-1"><i class="bi bi-shield-lock text-primary me-2"></i>UniVerse Giriş Paneli</h4>
+            <p class="text-muted small mb-3">Kampüs topluluğuna katılmak için hesabınızla oturum açın.</p>
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+
+            <form asp-action="Login" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Kullanıcı Adı veya E-Posta</label>
+                    <input asp-for="UsernameOrEmail" id="loginIdent" class="form-control" placeholder="ali_yazilim veya ali@ogr.sakarya.edu.tr" />
+                    <span asp-validation-for="UsernameOrEmail" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Parola</label>
+                    <input asp-for="Password" id="loginPwd" class="form-control" placeholder="••••••••" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>Giriş Yap
+                </button>
+            </form>
+
+            <hr />
+            <div class="text-center small">
+                Henüz hesabınız yok mu? <a asp-action="Register" class="fw-semibold">Öğrenci Kaydı Oluştur</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="uv-card p-4 bg-light">
+            <h6 class="fw-bold mb-2"><i class="bi bi-lightning-fill text-warning me-1"></i>Sunum / Demo Hızlı Rol Seçimi</h6>
+            <p class="small text-secondary mb-3">
+                3 farklı kullanıcı yetkisini (<code>ADMIN</code>, <code>MODERATOR</code>, <code>STUDENT</code>) test etmek için tıklayın:
+            </p>
+            <div class="d-grid gap-2">
+                <button type="button" class="btn btn-sm btn-outline-dark text-start" onclick="fillDemo('universe_admin')">
+                    <span class="badge bg-danger me-1">ADMIN</span> <strong>universe_admin</strong> (Sistem Yöneticisi)
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-dark text-start" onclick="fillDemo('mehmet_mod')">
+                    <span class="badge bg-warning text-dark me-1">MODERATOR</span> <strong>mehmet_mod</strong> (Kampüs Moderatörü)
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-dark text-start" onclick="fillDemo('ali_yazilim')">
+                    <span class="badge bg-primary me-1">STUDENT</span> <strong>ali_yazilim</strong> (SAÜ Yazılım Müh.)
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-dark text-start" onclick="fillDemo('elif_odtu')">
+                    <span class="badge bg-primary me-1">STUDENT</span> <strong>elif_odtu</strong> (ODTÜ Elektrik-Elektronik)
+                </button>
+            </div>
+            <div class="mt-2 text-muted small">Varsayılan Demo Şifresi: <code>UniVerse2026!</code></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function fillDemo(user) {
+            document.getElementById('loginIdent').value = user;
+            document.getElementById('loginPwd').value = 'UniVerse2026!';
+        }
+    </script>
+}

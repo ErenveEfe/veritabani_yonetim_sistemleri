@@ -1,0 +1,86 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Öğrenci Hesabı Oluştur";
+    var departments = (List<DepartmentOptionItem>)ViewBag.Departments;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="uv-card p-4">
+            <h4 class="fw-bold mb-1"><i class="bi bi-person-plus-fill text-primary me-2"></i>Yeni Öğrenci Kaydı</h4>
+            <p class="text-muted small mb-3">
+                3NF kuralı gereği yalnızca bölümünüzü seçmeniz yeterlidir; üniversite ve şehir bilginiz ilişkisel olarak türetilir.
+                <code>.edu.tr</code> uzantılı e-postalar otomatik doğrulanır.
+            </p>
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+
+            <form asp-action="Register" method="post">
+                @Html.AntiForgeryToken()
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Ad Soyad</label>
+                        <input asp-for="FullName" class="form-control" placeholder="Örn: Ahmet Yılmaz" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Kullanıcı Adı</label>
+                        <input asp-for="Username" class="form-control" placeholder="Örn: ahmet_sau" />
+                        <span asp-validation-for="Username" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">E-Posta Adresi (.edu.tr önerilir)</label>
+                        <input asp-for="Email" class="form-control" placeholder="ornek@ogr.sakarya.edu.tr" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Üniversite ve Akademik Bölüm</label>
+                        <select asp-for="DepartmentId" class="form-select">
+                            @foreach (var d in departments)
+                            {
+                                <option value="@d.DepartmentId">@d.UniversityName (@d.CityName) — @d.DepartmentName (@d.DegreeLevel)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Sınıf Düzeyi (1:1 Profil)</label>
+                        <select asp-for="GradeYear" class="form-select">
+                            <option value="0">Hazırlık</option>
+                            <option value="1">1. Sınıf</option>
+                            <option value="2">2. Sınıf</option>
+                            <option value="3">3. Sınıf</option>
+                            <option value="4">4. Sınıf</option>
+                            <option value="5">5+ / Lisansüstü</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Barınma Durumu (1:1 Profil)</label>
+                        <select asp-for="AccommodationType" class="form-select">
+                            <option value="KYK">KYK Yurdu</option>
+                            <option value="OZEL_YURT">Özel Yurt</option>
+                            <option value="OGRENCI_EVI">Öğrenci Evi</option>
+                            <option value="AILE_YANI">Aile Yanı</option>
+                            <option value="DIGER">Diğer</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Parola</label>
+                        <input asp-for="Password" class="form-control" />
+                        <div class="form-text">En az 8 karakter, büyük harf, küçük harf ve rakam zorunludur.</div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Parola Tekrarı</label>
+                        <input asp-for="ConfirmPassword" class="form-control" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 fw-semibold mt-4">
+                    <i class="bi bi-check2-circle me-1"></i>Kayıt Ol ve Oturum Aç
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

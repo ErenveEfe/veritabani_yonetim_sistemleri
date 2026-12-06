@@ -2,13 +2,14 @@
 2026 Proje duyuru metni Şube2.pdf
 Proje-RAPOR PUANLANDIRMA.pdf
 
-# .NET / Visual Studio / IDE gecici dosyalari
+# .NET / Visual Studio / IDE gecici dosyalari ve yerel gizli ayarlar
 bin/
 obj/
 .vs/
 *.user
 *.suo
 .vscode/
+**/appsettings.Development.json
 
 # OS dosyalari
 Thumbs.db

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - UniVerse Kampüs Yardımlaşma Platformu</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark uv-navbar py-2">
+            <div class="container">
+                <a class="navbar-brand uv-brand d-flex align-items-center gap-2" asp-controller="Questions" asp-action="Index">
+                    <i class="bi bi-stars text-warning"></i>
+                    <span>UniVerse</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#uvNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="uvNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Questions" asp-action="Index">
+                                <i class="bi bi-chat-square-quote me-1"></i>Soru Akışı
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Questions" asp-action="Search">
+                                <i class="bi bi-search me-1"></i>Gelişmiş Arama
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Leaderboard">
+                                <i class="bi bi-trophy me-1"></i>Üniversite Sıralaması
+                            </a>
+                        </li>
+                        @if (User.IsModeratorOrAdmin())
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-warning fw-semibold" asp-controller="Moderation" asp-action="Index">
+                                    <i class="bi bi-shield-exclamation me-1"></i>Moderasyon
+                                </a>
+                            </li>
+                        }
+                        @if (User.IsInRole("ADMIN"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-info fw-semibold" asp-controller="Admin" asp-action="Index">
+                                    <i class="bi bi-sliders me-1"></i>Yönetim (CRUD)
+                                </a>
+                            </li>
+                        }
+                    </ul>
+
+                    <form class="d-flex me-lg-3 my-2 my-lg-0" asp-controller="Questions" asp-action="Search" method="get">
+                        <div class="input-group input-group-sm">
+                            <input type="text" name="Query" class="form-control border-0" placeholder="Sorularda Türkçe ara..." />
+                            <button class="btn btn-warning fw-semibold" type="submit"><i class="bi bi-search"></i></button>
+                        </div>
+                    </form>
+
+                    <div class="d-flex align-items-center gap-2">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a class="btn btn-sm btn-warning fw-semibold" asp-controller="Questions" asp-action="Create">
+                                <i class="bi bi-plus-lg me-1"></i>Soru Sor
+                            </a>
+                            <a class="btn btn-sm btn-outline-light d-flex align-items-center gap-1" asp-controller="Profile" asp-action="Index">
+                                <i class="bi bi-person-circle"></i>
+                                <span>@User.Identity.Name</span>
+                                <span class="badge bg-light text-dark ms-1">@User.GetRoleCode()</span>
+                            </a>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-light" title="Çıkış Yap">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-sm btn-outline-light" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                            <a class="btn btn-sm btn-warning fw-semibold" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container py-4">
+        @if (TempData["Success"] is string okMsg)
+        {
+            <div class="alert alert-success alert-dismissible fade show shadow-sm d-flex align-items-center gap-2" role="alert">
+                <i class="bi bi-check-circle-fill fs-5"></i>
+                <div>@okMsg</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] is string errMsg)
+        {
+            <div class="alert alert-danger alert-dismissible fade show shadow-sm d-flex align-items-center gap-2" role="alert">
+                <i class="bi bi-exclamation-octagon-fill fs-5"></i>
+                <div>@errMsg</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer class="uv-footer py-3 text-muted small">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center">
+            <div>
+                <strong>UniVerse</strong> — BMT-311 Veri Tabanı Yönetim Sistemleri Dönem Projesi (PostgreSQL 16 + C# ASP.NET Core MVC)
+            </div>
+            <div>
+                <a class="text-decoration-none text-secondary" asp-controller="Home" asp-action="Setup">
+                    <i class="bi bi-database-check me-1"></i>VTYS Bağlantı Durumu
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

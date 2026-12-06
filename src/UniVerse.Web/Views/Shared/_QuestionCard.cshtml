@@ -1,0 +1,76 @@
+@model QuestionFeedItem
+
+<div class="uv-card uv-card-hover p-3 mb-3">
+    <div class="d-flex gap-3 flex-column flex-md-row">
+        <div class="d-flex flex-md-column gap-2 justify-content-start align-items-stretch">
+            <div class="uv-stat-box bg-light">
+                <div class="fw-bold fs-6">@Model.VoteScore</div>
+                <div class="text-muted">Oy</div>
+            </div>
+            <div class="uv-stat-box @(Model.IsResolved ? "uv-stat-resolved" : "")">
+                <div class="fw-bold fs-6">
+                    @if (Model.IsResolved)
+                    {
+                        <i class="bi bi-check2-circle me-1"></i>
+                    }
+                    @Model.AnswerCount
+                </div>
+                <div>@(Model.IsResolved ? "Çözüldü" : "Cevap")</div>
+            </div>
+        </div>
+
+        <div class="flex-grow-1">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="uv-scope-badge scope-@Model.ScopeType">
+                    <i class="bi bi-geo-alt-fill me-1"></i>@Model.ScopeLabel
+                </span>
+                <span class="badge bg-secondary-subtle text-secondary-emphasis border">@Model.CategoryName</span>
+                @if (Model.RelevanceRank > 0)
+                {
+                    <span class="badge bg-warning-subtle text-warning-emphasis border">
+                        Alaka Skoru: @Model.RelevanceRank.ToString("0.00")
+                    </span>
+                }
+            </div>
+
+            <h5 class="mb-1 fw-bold">
+                <a class="text-decoration-none text-dark" asp-controller="Questions" asp-action="Details" asp-route-id="@Model.QuestionId">
+                    @Model.Title
+                </a>
+            </h5>
+
+            <p class="text-secondary small mb-2">@Model.BodyExcerpt...</p>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex flex-wrap gap-1">
+                    @foreach (var tag in Model.Tags)
+                    {
+                        <a class="uv-tag" asp-controller="Questions" asp-action="Search" asp-route-TagSlug="@tag">#@tag</a>
+                    }
+                </div>
+
+                <div class="small text-muted d-flex align-items-center gap-2">
+                    @if (Model.AuthorId > 0)
+                    {
+                        <a class="fw-semibold text-decoration-none" asp-controller="Profile" asp-action="Index" asp-route-id="@Model.AuthorId">
+                            @@@Model.AuthorUsername
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="fw-semibold">@@@Model.AuthorUsername</span>
+                    }
+                    @if (Model.AuthorIsVerified)
+                    {
+                        <i class="bi bi-patch-check-fill text-primary" title=".edu.tr Doğrulanmış Öğrenci"></i>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.AuthorUniversity))
+                    {
+                        <span>• @Model.AuthorUniversity</span>
+                    }
+                    <span>• @Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
