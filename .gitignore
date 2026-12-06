@@ -1,0 +1,15 @@
+# Ders duyuru ve rubrik PDF dokumanlari (repo disinda tutulacak)
+2026 Proje duyuru metni Şube2.pdf
+Proje-RAPOR PUANLANDIRMA.pdf
+
+# .NET / Visual Studio / IDE gecici dosyalari
+bin/
+obj/
+.vs/
+*.user
+*.suo
+.vscode/
+
+# OS dosyalari
+Thumbs.db
+.DS_Store
