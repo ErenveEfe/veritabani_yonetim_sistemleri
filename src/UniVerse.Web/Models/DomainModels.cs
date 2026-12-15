@@ -283,7 +283,6 @@ public record CategoryItem(
     short CategoryId,
     string CategoryName,
     string Slug,
-    string? IconName,
     string? Description,
     short DisplayOrder
 );

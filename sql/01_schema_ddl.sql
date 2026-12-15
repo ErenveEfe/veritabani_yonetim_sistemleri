@@ -143,7 +143,6 @@ CREATE TABLE categories (
     category_id   SMALLINT GENERATED ALWAYS AS IDENTITY,
     category_name VARCHAR(80)  NOT NULL,
     slug          VARCHAR(90)  NOT NULL,
-    icon_name     VARCHAR(50),
     description   VARCHAR(255),
     display_order SMALLINT     NOT NULL DEFAULT 0,
     is_active     BOOLEAN      NOT NULL DEFAULT TRUE,

@@ -88,7 +88,7 @@ public class LookupRepository
         var list = new List<CategoryItem>();
         await using var conn = await _db.OpenConnectionAsync();
         const string sql = @"
-            SELECT c.category_id, c.category_name, c.slug, c.icon_name, c.description, c.display_order
+            SELECT c.category_id, c.category_name, c.slug, c.description, c.display_order
             FROM categories c
             WHERE c.is_active = TRUE
             ORDER BY c.display_order, c.category_name;";
@@ -101,8 +101,7 @@ public class LookupRepository
                 reader.GetString(1),
                 reader.GetString(2),
                 reader.IsDBNull(3) ? null : reader.GetString(3),
-                reader.IsDBNull(4) ? null : reader.GetString(4),
-                reader.GetInt16(5)));
+                reader.GetInt16(4)));
         }
         return list;
     }
@@ -175,8 +174,8 @@ public class LookupRepository
     {
         await using var conn = await _db.OpenConnectionAsync();
         const string sql = @"
-            INSERT INTO categories (category_name, slug, icon_name, description, display_order)
-            VALUES (@name, @slug, 'bi-tag', @desc, @ord);";
+            INSERT INTO categories (category_name, slug, description, display_order)
+            VALUES (@name, @slug, @desc, @ord);";
         await using var cmd = new NpgsqlCommand(sql, conn);
         cmd.Parameters.AddWithValue("name", name.Trim());
         cmd.Parameters.AddWithValue("slug", slug.Trim().ToLowerInvariant());

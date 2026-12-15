@@ -104,14 +104,14 @@ OVERRIDING SYSTEM VALUE VALUES
 -- -----------------------------------------------------------------------------
 -- 6. CATEGORIES (Düz Kategori Listesi)
 -- -----------------------------------------------------------------------------
-INSERT INTO categories (category_id, category_name, slug, icon_name, description, display_order)
+INSERT INTO categories (category_id, category_name, slug, description, display_order)
 OVERRIDING SYSTEM VALUE VALUES
-(1, 'Akademik ve Dersler',      'akademik-ve-dersler',   'bi-mortarboard', 'Ders seçimi, sınavlar, not sistemi ve bölüm soruları.', 1),
-(2, 'Barınma ve Yurt',          'barinma-ve-yurt',       'bi-house-door',  'KYK yurtları, özel yurtlar, kiralık ev ve ev arkadaşı arayışları.', 2),
-(3, 'Kampüs ve Şehir Ulaşımı',  'kampus-sehir-ulasim',   'bi-bus-front',   'Ring saatleri, öğrenci kartları, otobüs/tramvay hatları.', 3),
-(4, 'Burs, Staj ve Kariyer',    'burs-staj-kariyer',     'bi-briefcase',   'KYK/vakıf bursları, zorunlu staj yerleri ve yarı zamanlı işler.', 4),
-(5, 'Sosyal Yaşam ve Kulüpler', 'sosyal-yasam-kulupler', 'bi-people',      'Öğrenci toplulukları, yemekhane, etkinlikler ve şehir rehberi.', 5),
-(6, 'Diğer',                    'diger',                 'bi-three-dots',  'Diğer kategorilere girmeyen genel öğrenci soruları.', 6);
+(1, 'Akademik ve Dersler',      'akademik-ve-dersler',   'Ders seçimi, sınavlar, not sistemi ve bölüm soruları.', 1),
+(2, 'Barınma ve Yurt',          'barinma-ve-yurt',       'KYK yurtları, özel yurtlar, kiralık ev ve ev arkadaşı arayışları.', 2),
+(3, 'Kampüs ve Şehir Ulaşımı',  'kampus-sehir-ulasim',   'Ring saatleri, öğrenci kartları, otobüs/tramvay hatları.', 3),
+(4, 'Burs, Staj ve Kariyer',    'burs-staj-kariyer',     'KYK/vakıf bursları, zorunlu staj yerleri ve yarı zamanlı işler.', 4),
+(5, 'Sosyal Yaşam ve Kulüpler', 'sosyal-yasam-kulupler', 'Öğrenci toplulukları, yemekhane, etkinlikler ve şehir rehberi.', 5),
+(6, 'Diğer',                    'diger',                 'Diğer kategorilere girmeyen genel öğrenci soruları.', 6);
 
 -- -----------------------------------------------------------------------------
 -- 7. QUESTIONS (GENERAL ve UNIVERSITY Kapsamlı Sorular)
