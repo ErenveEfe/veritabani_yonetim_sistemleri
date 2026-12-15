@@ -39,15 +39,15 @@ public class DbConnectionFactory : IDisposable
             await using var cmd = new NpgsqlCommand(sql, conn);
             var count = Convert.ToInt32(await cmd.ExecuteScalarAsync());
 
-            if (count < 19)
+            if (count < 17)
             {
                 return new DatabaseHealthResult(
                     false,
-                    $"Veri tabanına bağlanıldı ancak beklenen 19 tablodan yalnızca {count} tanesi mevcut.",
+                    $"Veri tabanına bağlanıldı ancak beklenen 17 tablodan yalnızca {count} tanesi mevcut.",
                     count);
             }
 
-            return new DatabaseHealthResult(true, "PostgreSQL bağlantısı ve 19 tabloluk 3NF şema hazır.", count);
+            return new DatabaseHealthResult(true, "PostgreSQL bağlantısı ve 17 tabloluk 3NF şema hazır.", count);
         }
         catch (Exception ex)
         {
@@ -83,10 +83,16 @@ public class DbConnectionFactory : IDisposable
             }
 
             // 2. sql/ klasörünü bul ve 01 -> 02 -> 03 -> 04 sırasıyla çalıştır
-            var sqlDir = Path.GetFullPath(Path.Combine(_env.ContentRootPath, "..", "..", "sql"));
-            if (!Directory.Exists(sqlDir))
+            var sqlCandidates = new[]
             {
-                return (false, $"SQL klasörü bulunamadı: {sqlDir}");
+                Path.Combine(AppContext.BaseDirectory, "sql"),
+                Path.Combine(_env.ContentRootPath, "sql"),
+                Path.GetFullPath(Path.Combine(_env.ContentRootPath, "..", "..", "sql"))
+            };
+            var sqlDir = sqlCandidates.FirstOrDefault(Directory.Exists);
+            if (sqlDir is null)
+            {
+                return (false, $"SQL klasörü bulunamadı. Denenen konumlar: {string.Join(", ", sqlCandidates)}");
             }
 
             var scriptFiles = new[]
@@ -115,7 +121,7 @@ public class DbConnectionFactory : IDisposable
                 await syncHashCmd.ExecuteNonQueryAsync();
             }
 
-            return (true, "Tüm tablolar (19 tablo), indeksler, görünümler, saklı yordamlar, tetikleyiciler ve başlangıç verileri başarıyla yüklendi!");
+            return (true, "Tüm tablolar (17 tablo), indeksler, görünümler, saklı yordamlar, tetikleyiciler ve başlangıç verileri başarıyla yüklendi!");
         }
         catch (Exception ex)
         {

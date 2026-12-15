@@ -144,14 +144,12 @@ public class UserRepository
             await tx.SaveAsync("sp_user_profile_creation");
 
             const string insertProfileSql = @"
-                INSERT INTO user_profiles (user_id, full_name, grade_year, accommodation_type)
-                VALUES (@uId, @fullName, @grade, @acc);";
+                INSERT INTO user_profiles (user_id, full_name)
+                VALUES (@uId, @fullName);";
             await using (var profCmd = new NpgsqlCommand(insertProfileSql, conn, tx))
             {
                 profCmd.Parameters.AddWithValue("uId", newUserId);
                 profCmd.Parameters.AddWithValue("fullName", model.FullName.Trim());
-                profCmd.Parameters.AddWithValue("grade", (object?)model.GradeYear ?? DBNull.Value);
-                profCmd.Parameters.AddWithValue("acc", (object?)model.AccommodationType ?? DBNull.Value);
                 await profCmd.ExecuteNonQueryAsync();
             }
 
@@ -180,7 +178,7 @@ public class UserRepository
         await using var conn = await _db.OpenConnectionAsync();
         const string headerSql = @"
             SELECT u.user_id, u.username, u.email, r.role_code, r.role_name,
-                   COALESCE(up.full_name, u.username), up.grade_year, up.accommodation_type, up.bio,
+                   COALESCE(up.full_name, u.username), up.bio,
                    d.department_name, uni.university_name, c.city_name,
                    u.is_edu_verified, u.reputation_points,
                    fn_calculate_user_trust_level(u.user_id) AS trust_level,
@@ -208,16 +206,14 @@ public class UserRepository
                 RoleCode = r.GetString(3),
                 RoleName = r.GetString(4),
                 FullName = r.GetString(5),
-                GradeYear = r.IsDBNull(6) ? null : r.GetInt16(6),
-                AccommodationType = r.IsDBNull(7) ? null : r.GetString(7),
-                Bio = r.IsDBNull(8) ? null : r.GetString(8),
-                DepartmentName = r.GetString(9),
-                UniversityName = r.GetString(10),
-                CityName = r.GetString(11),
-                IsEduVerified = r.GetBoolean(12),
-                ReputationPoints = r.GetInt32(13),
-                TrustLevel = r.GetString(14),
-                CreatedAt = r.GetFieldValue<DateTimeOffset>(15),
+                Bio = r.IsDBNull(6) ? null : r.GetString(6),
+                DepartmentName = r.GetString(7),
+                UniversityName = r.GetString(8),
+                CityName = r.GetString(9),
+                IsEduVerified = r.GetBoolean(10),
+                ReputationPoints = r.GetInt32(11),
+                TrustLevel = r.GetString(12),
+                CreatedAt = r.GetFieldValue<DateTimeOffset>(13),
                 IsOwnProfile = viewerUserId == targetUserId
             };
         }
@@ -268,7 +264,7 @@ public class UserRepository
         const string askedSql = @"
             SELECT question_id, title, body_excerpt, scope_type, scope_label, category_id, category_name,
                    author_id, author_username, author_is_verified, author_university, author_city,
-                   view_count, is_resolved, vote_score, answer_count, tags, created_at
+                   view_count, is_resolved, vote_score, answer_count, created_at
             FROM vw_question_feed_detailed
             WHERE author_id = @uId AND status <> 'HIDDEN'
             ORDER BY created_at DESC
@@ -289,7 +285,7 @@ public class UserRepository
             const string bookSql = @"
                 SELECT v.question_id, v.title, v.body_excerpt, v.scope_type, v.scope_label, v.category_id, v.category_name,
                        v.author_id, v.author_username, v.author_is_verified, v.author_university, v.author_city,
-                       v.view_count, v.is_resolved, v.vote_score, v.answer_count, v.tags, v.created_at
+                       v.view_count, v.is_resolved, v.vote_score, v.answer_count, v.created_at
                 FROM question_bookmarks qb
                 JOIN vw_question_feed_detailed v ON v.question_id = qb.question_id
                 WHERE qb.user_id = @uId AND v.status = 'PUBLISHED'
@@ -334,7 +330,7 @@ public class UserRepository
     {
         await using var conn = await _db.OpenConnectionAsync();
         const string sql = @"
-            SELECT COALESCE(up.full_name, u.username), up.grade_year, up.accommodation_type, up.bio, u.department_id
+            SELECT COALESCE(up.full_name, u.username), up.bio, u.department_id
             FROM users u
             LEFT JOIN user_profiles up ON up.user_id = u.user_id
             WHERE u.user_id = @uId;";
@@ -346,10 +342,8 @@ public class UserRepository
         return new EditProfileViewModel
         {
             FullName = r.GetString(0),
-            GradeYear = r.IsDBNull(1) ? null : r.GetInt16(1),
-            AccommodationType = r.IsDBNull(2) ? null : r.GetString(2),
-            Bio = r.IsDBNull(3) ? null : r.GetString(3),
-            DepartmentId = r.GetInt32(4)
+            Bio = r.IsDBNull(1) ? null : r.GetString(1),
+            DepartmentId = r.GetInt32(2)
         };
     }
 
@@ -367,12 +361,10 @@ public class UserRepository
         }
 
         const string upsertProfileSql = @"
-            INSERT INTO user_profiles (user_id, full_name, grade_year, accommodation_type, bio, updated_at)
-            VALUES (@uId, @fullName, @grade, @acc, @bio, NOW())
+            INSERT INTO user_profiles (user_id, full_name, bio, updated_at)
+            VALUES (@uId, @fullName, @bio, NOW())
             ON CONFLICT (user_id) DO UPDATE
             SET full_name = EXCLUDED.full_name,
-                grade_year = EXCLUDED.grade_year,
-                accommodation_type = EXCLUDED.accommodation_type,
                 bio = EXCLUDED.bio,
                 updated_at = NOW();";
 
@@ -380,8 +372,6 @@ public class UserRepository
         {
             pCmd.Parameters.AddWithValue("uId", userId);
             pCmd.Parameters.AddWithValue("fullName", model.FullName.Trim());
-            pCmd.Parameters.AddWithValue("grade", (object?)model.GradeYear ?? DBNull.Value);
-            pCmd.Parameters.AddWithValue("acc", string.IsNullOrWhiteSpace(model.AccommodationType) ? DBNull.Value : model.AccommodationType);
             pCmd.Parameters.AddWithValue("bio", string.IsNullOrWhiteSpace(model.Bio) ? DBNull.Value : model.Bio.Trim());
             await pCmd.ExecuteNonQueryAsync();
         }

@@ -53,9 +53,6 @@ public class RegisterViewModel
     [Required(ErrorMessage = "Akademik bölüm seçimi zorunludur.")]
     public int DepartmentId { get; set; }
 
-    public short? GradeYear { get; set; } = 1;
-    public string? AccommodationType { get; set; } = "KYK";
-
     [Required(ErrorMessage = "Parola zorunludur.")]
     [DataType(DataType.Password)]
     public string Password { get; set; } = string.Empty;
@@ -122,8 +119,6 @@ public class UserProfilePageViewModel
     public string RoleCode { get; set; } = string.Empty;
     public string RoleName { get; set; } = string.Empty;
     public string FullName { get; set; } = string.Empty;
-    public short? GradeYear { get; set; }
-    public string? AccommodationType { get; set; }
     public string? Bio { get; set; }
     public string DepartmentName { get; set; } = string.Empty;
     public string UniversityName { get; set; } = string.Empty;
@@ -146,11 +141,6 @@ public class EditProfileViewModel
     [Required(ErrorMessage = "Ad Soyad zorunludur.")]
     [StringLength(100, MinimumLength = 3)]
     public string FullName { get; set; } = string.Empty;
-
-    [Range(0, 6, ErrorMessage = "Sınıf düzeyi 0 (Hazırlık) ile 6 arasında olmalıdır.")]
-    public short? GradeYear { get; set; }
-
-    public string? AccommodationType { get; set; }
 
     [StringLength(500, ErrorMessage = "Biyografi en fazla 500 karakter olabilir.")]
     public string? Bio { get; set; }
@@ -181,7 +171,6 @@ public class QuestionFeedItem
     public bool IsResolved { get; set; }
     public int VoteScore { get; set; }
     public int AnswerCount { get; set; }
-    public string[] Tags { get; set; } = Array.Empty<string>();
     public DateTimeOffset CreatedAt { get; set; }
     public float RelevanceRank { get; set; }
 }
@@ -194,7 +183,6 @@ public class QuestionSearchFilter
     public int? UniversityId { get; set; }
     public int? DepartmentId { get; set; }
     public short? CategoryId { get; set; }
-    public string? TagSlug { get; set; }
     public bool? OnlyResolved { get; set; }
 }
 
@@ -245,7 +233,6 @@ public class QuestionDetailViewModel
     public int VoteScore { get; set; }
     public short? CurrentUserVote { get; set; }
     public bool IsBookmarked { get; set; }
-    public string[] Tags { get; set; } = Array.Empty<string>();
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 
@@ -272,8 +259,6 @@ public class CreateQuestionViewModel
     public short? TargetCityId { get; set; }
     public int? TargetUniversityId { get; set; }
     public int? TargetDepartmentId { get; set; }
-
-    public string? TagsCsv { get; set; }
 }
 
 public class EditQuestionViewModel

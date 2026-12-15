@@ -24,7 +24,6 @@ CREATE OR REPLACE FUNCTION fn_search_questions(
     p_university_id INTEGER  DEFAULT NULL,
     p_department_id INTEGER  DEFAULT NULL,
     p_category_id   SMALLINT DEFAULT NULL,
-    p_tag_slug      VARCHAR  DEFAULT NULL,
     p_only_resolved BOOLEAN  DEFAULT NULL,
     p_limit         INTEGER  DEFAULT 20,
     p_offset        INTEGER  DEFAULT 0
@@ -59,7 +58,7 @@ BEGIN
         v.title,
         v.body_excerpt,
         v.scope_type,
-        v.scope_label,
+        v.scope_label::TEXT,
         v.category_name,
         v.author_username,
         v.vote_score,
@@ -81,15 +80,6 @@ BEGIN
       AND (p_department_id IS NULL OR v.target_department_id = p_department_id)
       AND (p_category_id   IS NULL OR v.category_id          = p_category_id)
       AND (p_only_resolved IS NULL OR v.is_resolved          = p_only_resolved)
-      AND (
-          p_tag_slug IS NULL OR EXISTS (
-              SELECT 1
-              FROM question_tags qt
-              JOIN tags t ON t.tag_id = qt.tag_id
-              WHERE qt.question_id = v.question_id
-                AND t.slug = LOWER(BTRIM(p_tag_slug))
-          )
-      )
     ORDER BY
         CASE WHEN v_tsquery IS NOT NULL THEN
             ts_rank(to_tsvector('turkish', q.title || ' ' || q.body), v_tsquery)
@@ -355,11 +345,11 @@ CREATE TRIGGER trg_log_question_revision
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
--- 3.1. PROCEDURE: sp_create_question_with_tags
---      Amaç: Yeni soruyu oluşturur, gelen etiketleri yoksa tags tablosuna ekler
---            ve question_tags ara tablosuna bağlayarak yeni question_id döndürür.
+-- 3.1. PROCEDURE: sp_create_question
+--      Amaç: Kullanıcının hesap durumunu doğrulayıp yeni soruyu oluşturur
+--            ve yeni question_id döndürür.
 -- -----------------------------------------------------------------------------
-CREATE OR REPLACE PROCEDURE sp_create_question_with_tags(
+CREATE OR REPLACE PROCEDURE sp_create_question(
     IN  p_author_id            BIGINT,
     IN  p_category_id          SMALLINT,
     IN  p_scope_type           VARCHAR(15),
@@ -368,16 +358,12 @@ CREATE OR REPLACE PROCEDURE sp_create_question_with_tags(
     IN  p_target_department_id INTEGER,
     IN  p_title                VARCHAR(200),
     IN  p_body                 TEXT,
-    IN  p_tag_names            TEXT[],
     OUT p_new_question_id      BIGINT
 )
 LANGUAGE plpgsql
 AS $$
 DECLARE
     v_account_status VARCHAR(20);
-    v_raw_tag        TEXT;
-    v_clean_slug     VARCHAR(60);
-    v_tag_id         INTEGER;
 BEGIN
     SELECT account_status INTO v_account_status
     FROM users
@@ -401,25 +387,6 @@ BEGIN
         BTRIM(p_title), BTRIM(p_body)
     )
     RETURNING question_id INTO p_new_question_id;
-
-    IF p_tag_names IS NOT NULL THEN
-        FOREACH v_raw_tag IN ARRAY p_tag_names LOOP
-            v_clean_slug := LOWER(REGEXP_REPLACE(BTRIM(v_raw_tag), '[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ-]+', '-', 'g'));
-            v_clean_slug := TRIM(BOTH '-' FROM v_clean_slug);
-
-            IF CHAR_LENGTH(v_clean_slug) >= 2 THEN
-                INSERT INTO tags (tag_name, slug)
-                VALUES (BTRIM(v_raw_tag), v_clean_slug)
-                ON CONFLICT (slug) DO NOTHING;
-
-                SELECT tag_id INTO v_tag_id FROM tags WHERE slug = v_clean_slug;
-
-                INSERT INTO question_tags (question_id, tag_id)
-                VALUES (p_new_question_id, v_tag_id)
-                ON CONFLICT (question_id, tag_id) DO NOTHING;
-            END IF;
-        END LOOP;
-    END IF;
 END;
 $$;
 

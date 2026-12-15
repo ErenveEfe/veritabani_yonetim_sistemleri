@@ -44,27 +44,6 @@
                         <span asp-validation-for="DepartmentId" class="text-danger small"></span>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Sınıf Düzeyi (1:1 Profil)</label>
-                        <select asp-for="GradeYear" class="form-select">
-                            <option value="0">Hazırlık</option>
-                            <option value="1">1. Sınıf</option>
-                            <option value="2">2. Sınıf</option>
-                            <option value="3">3. Sınıf</option>
-                            <option value="4">4. Sınıf</option>
-                            <option value="5">5+ / Lisansüstü</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Barınma Durumu (1:1 Profil)</label>
-                        <select asp-for="AccommodationType" class="form-select">
-                            <option value="KYK">KYK Yurdu</option>
-                            <option value="OZEL_YURT">Özel Yurt</option>
-                            <option value="OGRENCI_EVI">Öğrenci Evi</option>
-                            <option value="AILE_YANI">Aile Yanı</option>
-                            <option value="DIGER">Diğer</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6">
                         <label class="form-label small fw-semibold">Parola</label>
                         <input asp-for="Password" class="form-control" />
                         <div class="form-text">En az 8 karakter, büyük harf, küçük harf ve rakam zorunludur.</div>

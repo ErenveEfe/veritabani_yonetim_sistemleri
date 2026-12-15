@@ -62,13 +62,6 @@
 
             <div class="mb-3" style="white-space: pre-line;">@Model.Body</div>
 
-            <div class="d-flex flex-wrap gap-1 mb-3">
-                @foreach (var t in Model.Tags)
-                {
-                    <a class="uv-tag" asp-action="Search" asp-route-TagSlug="@t">#@t</a>
-                }
-            </div>
-
             <div class="d-flex flex-wrap justify-content-between align-items-center border-top pt-3 gap-2">
                 <div class="d-flex flex-wrap gap-2">
                     @if (canManageQuestion)

@@ -76,17 +76,17 @@ OVERRIDING SYSTEM VALUE VALUES
 (8, 3, 3,  'emre_aday',      'emre.aday@gmail.com',        '$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW', FALSE,   5, 'ACTIVE');
 
 -- -----------------------------------------------------------------------------
--- 6. USER_PROFILES (1:1 Öğrenci Yaşam ve Barınma Bilgileri)
+-- 6. USER_PROFILES (1:1 Öğrenci Profil Bilgileri)
 -- -----------------------------------------------------------------------------
-INSERT INTO user_profiles (user_id, full_name, grade_year, accommodation_type, bio, avatar_url) VALUES
-(1, 'Sistem Yöneticisi', 4, 'OGRENCI_EVI', 'UniVerse platformu kurucu sistem yöneticisi.', '/img/avatars/admin.png'),
-(2, 'Mehmet Yılmaz',     3, 'KYK',         'SAÜ Bilgisayar Müh. 3. sınıf, VTYS ve arka uç geliştirme meraklısı.', '/img/avatars/u2.png'),
-(3, 'Zeynep Arslan',     4, 'OGRENCI_EVI', 'İTÜ Ayazağa kampüs moderatörü. Staj ve Erasmus sorularına yardımcı olurum.', '/img/avatars/u3.png'),
-(4, 'Ali Kaya',          2, 'OZEL_YURT',   'Serdivan bölgesinde barınma ve ulaşım konularında deneyimliyim.', '/img/avatars/u4.png'),
-(5, 'Elif Demir',        3, 'KYK',         'ODTÜ Elektrik-Elektronik 3. sınıf öğrencisi.', '/img/avatars/u5.png'),
-(6, 'Burak Yılmaz',      2, 'AILE_YANI',   'Bornova ve Ege Tıp ders notları üzerine paylaşımlar yapıyorum.', '/img/avatars/u6.png'),
-(7, 'Selin Çelik',       1, 'KYK',         'Eskişehir''e yeni geldim, kampüs hayatını keşfediyorum.', '/img/avatars/u7.png'),
-(8, 'Emre Şahin',        0, 'DIGER',       'Hazırlık sınıfı öğrencisiyim, yatay geçiş ve yurt araştırıyorum.', '/img/avatars/u8.png');
+INSERT INTO user_profiles (user_id, full_name, bio, avatar_url) VALUES
+(1, 'Sistem Yöneticisi', 'UniVerse platformu kurucu sistem yöneticisi.', '/img/avatars/admin.png'),
+(2, 'Mehmet Yılmaz',     'SAÜ Bilgisayar Müh., VTYS ve arka uç geliştirme meraklısı.', '/img/avatars/u2.png'),
+(3, 'Zeynep Arslan',     'İTÜ Ayazağa kampüs moderatörü. Staj ve Erasmus sorularına yardımcı olurum.', '/img/avatars/u3.png'),
+(4, 'Ali Kaya',          'Serdivan bölgesinde barınma ve ulaşım konularında deneyimliyim.', '/img/avatars/u4.png'),
+(5, 'Elif Demir',        'ODTÜ Elektrik-Elektronik öğrencisi.', '/img/avatars/u5.png'),
+(6, 'Burak Yılmaz',      'Bornova ve Ege Tıp ders notları üzerine paylaşımlar yapıyorum.', '/img/avatars/u6.png'),
+(7, 'Selin Çelik',       'Eskişehir''e yeni geldim, kampüs hayatını keşfediyorum.', '/img/avatars/u7.png'),
+(8, 'Emre Şahin',        'Yatay geçiş ve yurt araştırıyorum.', '/img/avatars/u8.png');
 
 -- -----------------------------------------------------------------------------
 -- 7. CATEGORIES (Ana ve Alt Kategoriler - Öz-İlişkili 1:N)
@@ -103,23 +103,7 @@ OVERRIDING SYSTEM VALUE VALUES
 (8,  4,    'Zorunlu Yaz Stajı',        'zorunlu-yaz-staji',     'bi-laptop',      'Mühendislik ve fakülte zorunlu staj kabul süreçleri.', 8);
 
 -- -----------------------------------------------------------------------------
--- 8. TAGS (Etiketler)
--- -----------------------------------------------------------------------------
-INSERT INTO tags (tag_id, tag_name, slug)
-OVERRIDING SYSTEM VALUE VALUES
-(1,  'kyk-yurt',      'kyk-yurt'),
-(2,  'serdivan',      'serdivan'),
-(3,  'kampus-ulasim', 'kampus-ulasim'),
-(4,  'vtys',          'vtys'),
-(5,  'zorunlu-staj',  'zorunlu-staj'),
-(6,  'burs-2026',     'burs-2026'),
-(7,  'ev-arkadasi',   'ev-arkadasi'),
-(8,  'erasmus',       'erasmus'),
-(9,  'ogrenci-karti', 'ogrenci-karti'),
-(10, 'esentepe',      'esentepe');
-
--- -----------------------------------------------------------------------------
--- 9. BADGES (Rozetler - BRONZE, SILVER, GOLD)
+-- 8. BADGES (Rozetler - BRONZE, SILVER, GOLD)
 -- -----------------------------------------------------------------------------
 INSERT INTO badges (badge_id, badge_code, badge_name, badge_tier, min_reputation, description, icon_url)
 OVERRIDING SYSTEM VALUE VALUES
@@ -176,17 +160,7 @@ INSERT INTO question_revisions (question_id, revision_no, editor_id, old_title, 
  'Başlık ve saat/konum detayları daha anlaşılır olacak şekilde genişletildi.');
 
 -- -----------------------------------------------------------------------------
--- 12. QUESTION_TAGS (M:N Soru-Etiket Eşleştirmeleri)
--- -----------------------------------------------------------------------------
-INSERT INTO question_tags (question_id, tag_id) VALUES
-(1, 2), (1, 3), (1, 10),
-(2, 4),
-(3, 7), (3, 3),
-(4, 5), (4, 6),
-(5, 1);
-
--- -----------------------------------------------------------------------------
--- 13. QUESTION_BOOKMARKS (M:N Favori Sorular)
+-- 11. QUESTION_BOOKMARKS (M:N Favori Sorular)
 -- -----------------------------------------------------------------------------
 INSERT INTO question_bookmarks (user_id, question_id) VALUES
 (2, 4),
@@ -331,7 +305,6 @@ SELECT setval(pg_get_serial_sequence('universities', 'university_id'),  (SELECT 
 SELECT setval(pg_get_serial_sequence('departments', 'department_id'),   (SELECT MAX(department_id) FROM departments));
 SELECT setval(pg_get_serial_sequence('users', 'user_id'),               (SELECT MAX(user_id) FROM users));
 SELECT setval(pg_get_serial_sequence('categories', 'category_id'),      (SELECT MAX(category_id) FROM categories));
-SELECT setval(pg_get_serial_sequence('tags', 'tag_id'),                 (SELECT MAX(tag_id) FROM tags));
 SELECT setval(pg_get_serial_sequence('questions', 'question_id'),       (SELECT MAX(question_id) FROM questions));
 SELECT setval(pg_get_serial_sequence('answers', 'answer_id'),           (SELECT MAX(answer_id) FROM answers));
 SELECT setval(pg_get_serial_sequence('votes', 'vote_id'),               (SELECT MAX(vote_id) FROM votes));

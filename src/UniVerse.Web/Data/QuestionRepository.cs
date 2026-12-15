@@ -30,8 +30,7 @@ public class QuestionRepository
             IsResolved = r.GetBoolean(13),
             VoteScore = r.GetInt32(14),
             AnswerCount = r.GetInt32(15),
-            Tags = r.IsDBNull(16) ? Array.Empty<string>() : r.GetFieldValue<string[]>(16),
-            CreatedAt = r.GetFieldValue<DateTimeOffset>(17)
+            CreatedAt = r.GetFieldValue<DateTimeOffset>(16)
         };
     }
 
@@ -66,7 +65,7 @@ public class QuestionRepository
         var sql = $@"
             SELECT question_id, title, body_excerpt, scope_type, scope_label, category_id, category_name,
                    author_id, author_username, author_is_verified, author_university, author_city,
-                   view_count, is_resolved, vote_score, answer_count, tags, created_at
+                   view_count, is_resolved, vote_score, answer_count, created_at
             FROM vw_question_feed_detailed
             {where}
             ORDER BY created_at DESC
@@ -98,7 +97,7 @@ public class QuestionRepository
                    category_name, author_username, vote_score, answer_count,
                    is_resolved, created_at, relevance_rank
             FROM fn_search_questions(
-                @q, @scope, @cityId, @uniId, @deptId, @catId, @tagSlug, @onlyResolved, 50, 0
+                @q, @scope, @cityId, @uniId, @deptId, @catId, @onlyResolved, 50, 0
             );";
 
         await using var cmd = new NpgsqlCommand(sql, conn);
@@ -108,7 +107,6 @@ public class QuestionRepository
         cmd.Parameters.Add(new NpgsqlParameter("uniId", NpgsqlDbType.Integer) { Value = (object?)f.UniversityId ?? DBNull.Value });
         cmd.Parameters.Add(new NpgsqlParameter("deptId", NpgsqlDbType.Integer) { Value = (object?)f.DepartmentId ?? DBNull.Value });
         cmd.Parameters.Add(new NpgsqlParameter("catId", NpgsqlDbType.Smallint) { Value = (object?)f.CategoryId ?? DBNull.Value });
-        cmd.Parameters.Add(new NpgsqlParameter("tagSlug", NpgsqlDbType.Varchar) { Value = string.IsNullOrWhiteSpace(f.TagSlug) ? DBNull.Value : f.TagSlug.Trim() });
         cmd.Parameters.Add(new NpgsqlParameter("onlyResolved", NpgsqlDbType.Boolean) { Value = (object?)f.OnlyResolved ?? DBNull.Value });
 
         await using var r = await cmd.ExecuteReaderAsync();
@@ -151,7 +149,7 @@ public class QuestionRepository
                    fn_calculate_user_trust_level(q.author_id),
                    q.category_id, v.category_name, q.scope_type, v.scope_label,
                    q.title, q.body, q.view_count, q.is_resolved, q.status,
-                   v.vote_score, v.tags, q.created_at, q.updated_at,
+                   v.vote_score, q.created_at, q.updated_at,
                    (SELECT vote_value FROM votes WHERE question_id = q.question_id AND voter_id = @viewerId LIMIT 1),
                    EXISTS(SELECT 1 FROM question_bookmarks WHERE question_id = q.question_id AND user_id = @viewerId)
             FROM questions q
@@ -187,11 +185,10 @@ public class QuestionRepository
                 IsResolved = r.GetBoolean(14),
                 Status = r.GetString(15),
                 VoteScore = r.GetInt32(16),
-                Tags = r.IsDBNull(17) ? Array.Empty<string>() : r.GetFieldValue<string[]>(17),
-                CreatedAt = r.GetFieldValue<DateTimeOffset>(18),
-                UpdatedAt = r.GetFieldValue<DateTimeOffset>(19),
-                CurrentUserVote = r.IsDBNull(20) ? null : r.GetInt16(20),
-                IsBookmarked = !r.IsDBNull(21) && r.GetBoolean(21)
+                CreatedAt = r.GetFieldValue<DateTimeOffset>(17),
+                UpdatedAt = r.GetFieldValue<DateTimeOffset>(18),
+                CurrentUserVote = r.IsDBNull(19) ? null : r.GetInt16(19),
+                IsBookmarked = !r.IsDBNull(20) && r.GetBoolean(20)
             };
         }
 
@@ -264,14 +261,10 @@ public class QuestionRepository
     }
 
     /// <summary>
-    /// STORED PROCEDURE: sp_create_question_with_tags çağrısı.
+    /// STORED PROCEDURE: sp_create_question çağrısı.
     /// </summary>
-    public async Task<long> CreateWithTagsAsync(long authorId, CreateQuestionViewModel m)
+    public async Task<long> CreateQuestionAsync(long authorId, CreateQuestionViewModel m)
     {
-        var tags = string.IsNullOrWhiteSpace(m.TagsCsv)
-            ? Array.Empty<string>()
-            : m.TagsCsv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
         short? cityId = m.ScopeType == "CITY" ? m.TargetCityId : null;
         int? uniId = m.ScopeType == "UNIVERSITY" ? m.TargetUniversityId : null;
         int? deptId = m.ScopeType == "DEPARTMENT" ? m.TargetDepartmentId : null;
@@ -280,8 +273,8 @@ public class QuestionRepository
         await using var tx = await conn.BeginTransactionAsync();
 
         const string sql = @"
-            CALL sp_create_question_with_tags(
-                @authorId, @catId, @scope, @cityId, @uniId, @deptId, @title, @body, @tags, NULL
+            CALL sp_create_question(
+                @authorId, @catId, @scope, @cityId, @uniId, @deptId, @title, @body, NULL
             );";
 
         await using var cmd = new NpgsqlCommand(sql, conn, tx);
@@ -293,7 +286,6 @@ public class QuestionRepository
         cmd.Parameters.Add(new NpgsqlParameter("deptId", NpgsqlDbType.Integer) { Value = (object?)deptId ?? DBNull.Value });
         cmd.Parameters.Add(new NpgsqlParameter("title", NpgsqlDbType.Varchar) { Value = m.Title.Trim() });
         cmd.Parameters.Add(new NpgsqlParameter("body", NpgsqlDbType.Text) { Value = m.Body.Trim() });
-        cmd.Parameters.Add(new NpgsqlParameter("tags", NpgsqlDbType.Array | NpgsqlDbType.Text) { Value = tags });
 
         var newId = Convert.ToInt64(await cmd.ExecuteScalarAsync());
         await tx.CommitAsync();

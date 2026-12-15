@@ -81,22 +81,6 @@ body {
 .scope-UNIVERSITY { background: #dbeafe; color: #1e40af; }
 .scope-DEPARTMENT { background: #fae8ff; color: #86198f; }
 
-.uv-tag {
-    background-color: #f1f5f9;
-    color: #334155;
-    border: 1px solid #cbd5e1;
-    font-size: 0.76rem;
-    padding: 0.2rem 0.6rem;
-    border-radius: 0.45rem;
-    text-decoration: none;
-}
-
-.uv-tag:hover {
-    background-color: #e0e7ff;
-    color: #312e81;
-    border-color: #a5b4fc;
-}
-
 .uv-vote-btn {
     width: 38px;
     height: 38px;

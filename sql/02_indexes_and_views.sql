@@ -101,8 +101,7 @@ SELECT
     q.created_at,
     q.updated_at,
     COALESCE(v_stats.net_score, 0) AS vote_score,
-    COALESCE(a_stats.answer_count, 0) AS answer_count,
-    COALESCE(t_stats.tag_names, ARRAY[]::TEXT[]) AS tags
+    COALESCE(a_stats.answer_count, 0) AS answer_count
 FROM questions q
 JOIN categories c        ON c.category_id    = q.category_id
 JOIN users u             ON u.user_id        = q.author_id
@@ -124,13 +123,7 @@ LEFT JOIN (
     FROM answers
     WHERE status = 'PUBLISHED'
     GROUP BY question_id
-) a_stats ON a_stats.question_id = q.question_id
-LEFT JOIN (
-    SELECT qt.question_id, ARRAY_AGG(t.tag_name ORDER BY t.tag_name) AS tag_names
-    FROM question_tags qt
-    JOIN tags t ON t.tag_id = qt.tag_id
-    GROUP BY qt.question_id
-) t_stats ON t_stats.question_id = q.question_id;
+) a_stats ON a_stats.question_id = q.question_id;
 
 COMMENT ON VIEW vw_question_feed_detailed IS 'Ana akış ve listeleme ekranları için tüm ilişkisel detayları ve türetilmiş oy/cevap sayılarını birleştiren görünüm.';
 

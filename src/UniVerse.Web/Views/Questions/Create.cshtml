@@ -12,7 +12,7 @@
         <div class="uv-card p-4">
             <h4 class="fw-bold mb-1"><i class="bi bi-patch-question-fill text-primary me-2"></i>Topluluğa Yeni Soru Sor</h4>
             <p class="text-muted small mb-3">
-                Bu form gönderildiğinde <code>CALL sp_create_question_with_tags(...)</code> saklı yordamı çalışır; etiketler yoksa otomatik oluşturulur ve 3NF kapsam kısıtına uygun kaydedilir.
+                Bu form gönderildiğinde <code>CALL sp_create_question(...)</code> saklı yordamı çalışır ve sorunuz 3NF kapsam kısıtına uygun kaydedilir.
             </p>
 
             <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
@@ -77,15 +77,10 @@
                     </select>
                 </div>
 
-                <div class="mb-3">
+                <div class="mb-4">
                     <label class="form-label fw-semibold small">Soru Detayı (En az 20 karakter)</label>
                     <textarea asp-for="Body" rows="5" class="form-control" placeholder="Sorunuzu detaylı açıklayın..."></textarea>
                     <span asp-validation-for="Body" class="text-danger small"></span>
-                </div>
-
-                <div class="mb-4">
-                    <label class="form-label fw-semibold small">Etiketler (Virgülle ayırın)</label>
-                    <input asp-for="TagsCsv" class="form-control" placeholder="Örn: kyk-yurt, ulasim, serdivan" />
                 </div>
 
                 <div class="d-flex gap-2">

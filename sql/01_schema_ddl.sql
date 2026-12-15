@@ -16,10 +16,8 @@ DROP TABLE IF EXISTS badges CASCADE;
 DROP TABLE IF EXISTS votes CASCADE;
 DROP TABLE IF EXISTS answers CASCADE;
 DROP TABLE IF EXISTS question_bookmarks CASCADE;
-DROP TABLE IF EXISTS question_tags CASCADE;
 DROP TABLE IF EXISTS question_revisions CASCADE;
 DROP TABLE IF EXISTS questions CASCADE;
-DROP TABLE IF EXISTS tags CASCADE;
 DROP TABLE IF EXISTS categories CASCADE;
 DROP TABLE IF EXISTS user_profiles CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
@@ -143,20 +141,13 @@ COMMENT ON TABLE users IS 'Kullanıcı kimlik doğrulama, rol, bölüm ve itibar
 CREATE TABLE user_profiles (
     user_id            BIGINT       NOT NULL,
     full_name          VARCHAR(100) NOT NULL,
-    grade_year         SMALLINT,
-    accommodation_type VARCHAR(25),
     bio                VARCHAR(500),
     avatar_url         VARCHAR(255),
     updated_at         TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
 
     CONSTRAINT pk_user_profiles PRIMARY KEY (user_id),
     CONSTRAINT fk_user_profiles_user FOREIGN KEY (user_id)
-        REFERENCES users (user_id) ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT chk_profiles_grade CHECK (grade_year IS NULL OR (grade_year BETWEEN 0 AND 6)),
-    CONSTRAINT chk_profiles_accommodation CHECK (
-        accommodation_type IS NULL OR
-        accommodation_type IN ('KYK', 'OZEL_YURT', 'OGRENCI_EVI', 'AILE_YANI', 'DIGER')
-    )
+        REFERENCES users (user_id) ON UPDATE CASCADE ON DELETE CASCADE
 );
 
 COMMENT ON TABLE user_profiles IS 'Kullanıcı tablosu ile bire-bir (1:1) ilişkili öğrenci yaşam ve profil bilgileri.';
@@ -185,23 +176,7 @@ CREATE TABLE categories (
 COMMENT ON TABLE categories IS 'Ana ve alt kategorileri tutan öz-ilişkili (self-referencing) kategori ağacı.';
 
 -- =============================================================================
--- 8. TAGS (Etiketler - Güçlü Varlık)
--- =============================================================================
-CREATE TABLE tags (
-    tag_id     INTEGER GENERATED ALWAYS AS IDENTITY,
-    tag_name   VARCHAR(50) NOT NULL,
-    slug       VARCHAR(60) NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-
-    CONSTRAINT pk_tags PRIMARY KEY (tag_id),
-    CONSTRAINT uq_tags_name UNIQUE (tag_name),
-    CONSTRAINT uq_tags_slug UNIQUE (slug)
-);
-
-COMMENT ON TABLE tags IS 'Soruları konularına göre etiketlemek için kullanılan anahtar kelimeler.';
-
--- =============================================================================
--- 9. QUESTIONS (Sorular - Kapsam Kısıtlı 3NF Güçlü Varlık)
+-- 8. QUESTIONS (Sorular - Kapsam Kısıtlı 3NF Güçlü Varlık)
 -- =============================================================================
 CREATE TABLE questions (
     question_id          BIGINT GENERATED ALWAYS AS IDENTITY,
@@ -272,24 +247,7 @@ CREATE TABLE question_revisions (
 COMMENT ON TABLE question_revisions IS 'Zayıf Varlık: Soru güncellendiğinde önceki sürümleri tutar (Kısmi Anahtar: revision_no).';
 
 -- =============================================================================
--- 11. QUESTION_TAGS (M:N Ara Tablo | questions M:N tags)
--- =============================================================================
-CREATE TABLE question_tags (
-    question_id BIGINT      NOT NULL,
-    tag_id      INTEGER     NOT NULL,
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-
-    CONSTRAINT pk_question_tags PRIMARY KEY (question_id, tag_id),
-    CONSTRAINT fk_qtags_question FOREIGN KEY (question_id)
-        REFERENCES questions (question_id) ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT fk_qtags_tag FOREIGN KEY (tag_id)
-        REFERENCES tags (tag_id) ON UPDATE CASCADE ON DELETE CASCADE
-);
-
-COMMENT ON TABLE question_tags IS 'Sorular ve etiketler arasındaki çoka-çok (M:N) ilişki tablosu.';
-
--- =============================================================================
--- 12. QUESTION_BOOKMARKS (M:N Ara Tablo | users M:N questions)
+-- 10. QUESTION_BOOKMARKS (M:N Ara Tablo | users M:N questions)
 -- =============================================================================
 CREATE TABLE question_bookmarks (
     user_id     BIGINT      NOT NULL,

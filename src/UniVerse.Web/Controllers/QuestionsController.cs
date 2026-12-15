@@ -104,8 +104,8 @@ public class QuestionsController : Controller
 
         try
         {
-            var newId = await _questions.CreateWithTagsAsync(User.GetUserId()!.Value, model);
-            TempData["Success"] = "Sorunuz 'sp_create_question_with_tags' saklı yordamı ile etiketleriyle birlikte yayınlandı!";
+            var newId = await _questions.CreateQuestionAsync(User.GetUserId()!.Value, model);
+            TempData["Success"] = "Sorunuz 'sp_create_question' saklı yordamı ile yayınlandı!";
             return RedirectToAction(nameof(Details), new { id = newId });
         }
         catch (PostgresException ex)
