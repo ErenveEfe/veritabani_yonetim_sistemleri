@@ -95,7 +95,7 @@ public class UserRepository
     }
 
     /// <summary>
-    /// ACID Transaction (users + 1:1 user_profiles) ile yeni öğrenci kaydı oluşturur.
+    /// Yeni öğrenci kaydı oluşturur.
     /// E-posta uzantısı üniversitenin email_domain alanı ile eşleşirse is_edu_verified = TRUE atanır.
     /// </summary>
     public async Task<long> RegisterStudentAsync(RegisterViewModel model, string passwordHash)
@@ -123,10 +123,10 @@ public class UserRepository
                                  cleanEmail.EndsWith(".edu.tr"));
 
             const string insertUserSql = @"
-                INSERT INTO users (role_id, department_id, username, email, password_hash, is_edu_verified)
+                INSERT INTO users (role_id, department_id, username, full_name, email, password_hash, is_edu_verified)
                 VALUES (
                     (SELECT role_id FROM roles WHERE role_code = 'STUDENT'),
-                    @deptId, @username, @email, @hash, @verified
+                    @deptId, @username, @fullName, @email, @hash, @verified
                 )
                 RETURNING user_id;";
 
@@ -135,22 +135,11 @@ public class UserRepository
             {
                 userCmd.Parameters.AddWithValue("deptId", model.DepartmentId);
                 userCmd.Parameters.AddWithValue("username", model.Username.Trim());
+                userCmd.Parameters.AddWithValue("fullName", model.FullName.Trim());
                 userCmd.Parameters.AddWithValue("email", cleanEmail);
                 userCmd.Parameters.AddWithValue("hash", passwordHash);
                 userCmd.Parameters.AddWithValue("verified", isEduVerified);
                 newUserId = Convert.ToInt64(await userCmd.ExecuteScalarAsync());
-            }
-
-            await tx.SaveAsync("sp_user_profile_creation");
-
-            const string insertProfileSql = @"
-                INSERT INTO user_profiles (user_id, full_name)
-                VALUES (@uId, @fullName);";
-            await using (var profCmd = new NpgsqlCommand(insertProfileSql, conn, tx))
-            {
-                profCmd.Parameters.AddWithValue("uId", newUserId);
-                profCmd.Parameters.AddWithValue("fullName", model.FullName.Trim());
-                await profCmd.ExecuteNonQueryAsync();
             }
 
             await tx.CommitAsync();
@@ -178,7 +167,7 @@ public class UserRepository
         await using var conn = await _db.OpenConnectionAsync();
         const string headerSql = @"
             SELECT u.user_id, u.username, u.email, r.role_code, r.role_name,
-                   COALESCE(up.full_name, u.username), up.bio,
+                   u.full_name, u.bio,
                    d.department_name, uni.university_name, c.city_name,
                    u.is_edu_verified, u.reputation_points,
                    fn_calculate_user_trust_level(u.user_id) AS trust_level,
@@ -188,7 +177,6 @@ public class UserRepository
             JOIN departments d ON d.department_id = u.department_id
             JOIN universities uni ON uni.university_id = d.university_id
             JOIN cities c ON c.city_id = uni.city_id
-            LEFT JOIN user_profiles up ON up.user_id = u.user_id
             WHERE u.user_id = @uId;";
 
         UserProfilePageViewModel vm;
@@ -218,29 +206,6 @@ public class UserRepository
             };
         }
 
-        // Son İtibar Puanı Hareketleri
-        const string repSql = @"
-            SELECT log_id, points_delta, reason_code, source_question_id, source_answer_id, created_at
-            FROM reputation_logs
-            WHERE user_id = @uId
-            ORDER BY created_at DESC
-            LIMIT 15;";
-        await using (var cmd = new NpgsqlCommand(repSql, conn))
-        {
-            cmd.Parameters.AddWithValue("uId", targetUserId);
-            await using var r = await cmd.ExecuteReaderAsync();
-            while (await r.ReadAsync())
-            {
-                vm.ReputationLogs.Add(new ReputationLogItem(
-                    r.GetInt64(0),
-                    r.GetInt32(1),
-                    r.GetString(2),
-                    r.IsDBNull(3) ? null : r.GetInt64(3),
-                    r.IsDBNull(4) ? null : r.GetInt64(4),
-                    r.GetFieldValue<DateTimeOffset>(5)));
-            }
-        }
-
         // Kullanıcının Sorduğu Sorular
         const string askedSql = @"
             SELECT question_id, title, body_excerpt, scope_type, scope_label, category_id, category_name,
@@ -260,50 +225,6 @@ public class UserRepository
             }
         }
 
-        // Kendi profiline bakıyorsa Favori Sorular (M:N) ve Uyarı Sicili (Zayıf Varlık #2)
-        if (vm.IsOwnProfile)
-        {
-            const string bookSql = @"
-                SELECT v.question_id, v.title, v.body_excerpt, v.scope_type, v.scope_label, v.category_id, v.category_name,
-                       v.author_id, v.author_username, v.author_is_verified, v.author_university, v.author_city,
-                       v.view_count, v.is_resolved, v.vote_score, v.answer_count, v.created_at
-                FROM question_bookmarks qb
-                JOIN vw_question_feed_detailed v ON v.question_id = qb.question_id
-                WHERE qb.user_id = @uId AND v.status = 'PUBLISHED'
-                ORDER BY qb.created_at DESC;";
-            await using (var cmd = new NpgsqlCommand(bookSql, conn))
-            {
-                cmd.Parameters.AddWithValue("uId", targetUserId);
-                await using var r = await cmd.ExecuteReaderAsync();
-                while (await r.ReadAsync())
-                {
-                    vm.BookmarkedQuestions.Add(QuestionRepository.MapFeedRow(r));
-                }
-            }
-
-            const string warnSql = @"
-                SELECT uw.warning_seq_no, m.username, uw.warning_reason, uw.penalty_points, uw.expires_at, uw.created_at
-                FROM user_warnings uw
-                JOIN users m ON m.user_id = uw.moderator_id
-                WHERE uw.user_id = @uId
-                ORDER BY uw.warning_seq_no DESC;";
-            await using (var cmd = new NpgsqlCommand(warnSql, conn))
-            {
-                cmd.Parameters.AddWithValue("uId", targetUserId);
-                await using var r = await cmd.ExecuteReaderAsync();
-                while (await r.ReadAsync())
-                {
-                    vm.Warnings.Add(new UserWarningItem(
-                        r.GetInt16(0),
-                        r.GetString(1),
-                        r.GetString(2),
-                        r.GetInt32(3),
-                        r.IsDBNull(4) ? null : r.GetFieldValue<DateTimeOffset>(4),
-                        r.GetFieldValue<DateTimeOffset>(5)));
-                }
-            }
-        }
-
         return vm;
     }
 
@@ -311,10 +232,9 @@ public class UserRepository
     {
         await using var conn = await _db.OpenConnectionAsync();
         const string sql = @"
-            SELECT COALESCE(up.full_name, u.username), up.bio, u.department_id
-            FROM users u
-            LEFT JOIN user_profiles up ON up.user_id = u.user_id
-            WHERE u.user_id = @uId;";
+            SELECT full_name, bio, department_id
+            FROM users
+            WHERE user_id = @uId;";
         await using var cmd = new NpgsqlCommand(sql, conn);
         cmd.Parameters.AddWithValue("uId", userId);
         await using var r = await cmd.ExecuteReaderAsync();
@@ -331,33 +251,18 @@ public class UserRepository
     public async Task UpdateProfileAsync(long userId, EditProfileViewModel model)
     {
         await using var conn = await _db.OpenConnectionAsync();
-        await using var tx = await conn.BeginTransactionAsync();
-
-        await using (var uCmd = new NpgsqlCommand(
-            "UPDATE users SET department_id = @deptId WHERE user_id = @uId;", conn, tx))
-        {
-            uCmd.Parameters.AddWithValue("uId", userId);
-            uCmd.Parameters.AddWithValue("deptId", model.DepartmentId);
-            await uCmd.ExecuteNonQueryAsync();
-        }
-
-        const string upsertProfileSql = @"
-            INSERT INTO user_profiles (user_id, full_name, bio, updated_at)
-            VALUES (@uId, @fullName, @bio, NOW())
-            ON CONFLICT (user_id) DO UPDATE
-            SET full_name = EXCLUDED.full_name,
-                bio = EXCLUDED.bio,
-                updated_at = NOW();";
-
-        await using (var pCmd = new NpgsqlCommand(upsertProfileSql, conn, tx))
-        {
-            pCmd.Parameters.AddWithValue("uId", userId);
-            pCmd.Parameters.AddWithValue("fullName", model.FullName.Trim());
-            pCmd.Parameters.AddWithValue("bio", string.IsNullOrWhiteSpace(model.Bio) ? DBNull.Value : model.Bio.Trim());
-            await pCmd.ExecuteNonQueryAsync();
-        }
-
-        await tx.CommitAsync();
+        const string sql = @"
+            UPDATE users
+            SET full_name = @fullName,
+                bio = @bio,
+                department_id = @deptId
+            WHERE user_id = @uId;";
+        await using var cmd = new NpgsqlCommand(sql, conn);
+        cmd.Parameters.AddWithValue("uId", userId);
+        cmd.Parameters.AddWithValue("fullName", model.FullName.Trim());
+        cmd.Parameters.AddWithValue("bio", string.IsNullOrWhiteSpace(model.Bio) ? DBNull.Value : model.Bio.Trim());
+        cmd.Parameters.AddWithValue("deptId", model.DepartmentId);
+        await cmd.ExecuteNonQueryAsync();
     }
 
     // Admin kullanıcı yönetimi

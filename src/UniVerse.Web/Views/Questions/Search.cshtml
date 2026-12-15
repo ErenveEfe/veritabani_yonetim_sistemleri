@@ -2,9 +2,7 @@
 @{
     ViewData["Title"] = "Gelişmiş Soru Arama";
     var f = (QuestionSearchFilter)ViewBag.Filter;
-    var cities = (List<CityItem>)ViewBag.Cities;
     var universities = (List<UniversityItem>)ViewBag.Universities;
-    var departments = (List<DepartmentOptionItem>)ViewBag.Departments;
     var categories = (List<CategoryItem>)ViewBag.Categories;
 }
 
@@ -25,9 +23,7 @@
                 <select name="ScopeType" class="form-select">
                     <option value="">Tümü</option>
                     <option value="GENERAL" selected="@(f.ScopeType == "GENERAL")">Genel</option>
-                    <option value="CITY" selected="@(f.ScopeType == "CITY")">Şehir</option>
                     <option value="UNIVERSITY" selected="@(f.ScopeType == "UNIVERSITY")">Üniversite</option>
-                    <option value="DEPARTMENT" selected="@(f.ScopeType == "DEPARTMENT")">Bölüm</option>
                 </select>
             </div>
             <div class="col-md-3">
@@ -40,17 +36,7 @@
                     }
                 </select>
             </div>
-            <div class="col-md-4">
-                <label class="form-label small fw-semibold">Hedef Şehir</label>
-                <select name="CityId" class="form-select">
-                    <option value="">Tümü</option>
-                    @foreach (var c in cities)
-                    {
-                        <option value="@c.CityId" selected="@(f.CityId == c.CityId)">@c.CityName</option>
-                    }
-                </select>
-            </div>
-            <div class="col-md-5">
+            <div class="col-md-8">
                 <label class="form-label small fw-semibold">Hedef Üniversite</label>
                 <select name="UniversityId" class="form-select">
                     <option value="">Tümü</option>
@@ -60,7 +46,7 @@
                     }
                 </select>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <label class="form-label small fw-semibold">Çözüm Durumu</label>
                 <select name="OnlyResolved" class="form-select">
                     <option value="">Tümü</option>

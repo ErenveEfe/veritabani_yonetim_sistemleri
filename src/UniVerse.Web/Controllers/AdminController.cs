@@ -115,11 +115,11 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddCategory(short? parentCategoryId, string categoryName, string slug, string? description, short displayOrder)
+    public async Task<IActionResult> AddCategory(string categoryName, string slug, string? description, short displayOrder)
     {
         try
         {
-            await _lookups.AddCategoryAsync(parentCategoryId, categoryName, slug, description, displayOrder);
+            await _lookups.AddCategoryAsync(categoryName, slug, description, displayOrder);
             TempData["Success"] = $"'{categoryName}' kategorisi eklendi.";
         }
         catch (PostgresException ex)

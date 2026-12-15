@@ -39,15 +39,15 @@ public class DbConnectionFactory : IDisposable
             await using var cmd = new NpgsqlCommand(sql, conn);
             var count = Convert.ToInt32(await cmd.ExecuteScalarAsync());
 
-            if (count < 15)
+            if (count < 10)
             {
                 return new DatabaseHealthResult(
                     false,
-                    $"Veri tabanına bağlanıldı ancak beklenen 15 tablodan yalnızca {count} tanesi mevcut.",
+                    $"Veri tabanına bağlanıldı ancak beklenen 10 tablodan yalnızca {count} tanesi mevcut.",
                     count);
             }
 
-            return new DatabaseHealthResult(true, "PostgreSQL bağlantısı ve 15 tabloluk 3NF şema hazır.", count);
+            return new DatabaseHealthResult(true, "PostgreSQL bağlantısı ve 10 tabloluk 3NF şema hazır.", count);
         }
         catch (Exception ex)
         {
@@ -121,7 +121,7 @@ public class DbConnectionFactory : IDisposable
                 await syncHashCmd.ExecuteNonQueryAsync();
             }
 
-            return (true, "Tüm tablolar (15 tablo), indeksler, görünümler, saklı yordamlar, tetikleyiciler ve başlangıç verileri başarıyla yüklendi!");
+            return (true, "Tüm tablolar (10 tablo), indeksler, görünümler, saklı yordamlar, tetikleyiciler ve başlangıç verileri başarıyla yüklendi!");
         }
         catch (Exception ex)
         {

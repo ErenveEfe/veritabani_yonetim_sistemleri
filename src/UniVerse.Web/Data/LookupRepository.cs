@@ -88,10 +88,8 @@ public class LookupRepository
         var list = new List<CategoryItem>();
         await using var conn = await _db.OpenConnectionAsync();
         const string sql = @"
-            SELECT c.category_id, c.parent_category_id, pc.category_name,
-                   c.category_name, c.slug, c.icon_name, c.description, c.display_order
+            SELECT c.category_id, c.category_name, c.slug, c.icon_name, c.description, c.display_order
             FROM categories c
-            LEFT JOIN categories pc ON pc.category_id = c.parent_category_id
             WHERE c.is_active = TRUE
             ORDER BY c.display_order, c.category_name;";
         await using var cmd = new NpgsqlCommand(sql, conn);
@@ -100,13 +98,11 @@ public class LookupRepository
         {
             list.Add(new CategoryItem(
                 reader.GetInt16(0),
-                reader.IsDBNull(1) ? null : reader.GetInt16(1),
-                reader.IsDBNull(2) ? null : reader.GetString(2),
-                reader.GetString(3),
-                reader.GetString(4),
-                reader.IsDBNull(5) ? null : reader.GetString(5),
-                reader.IsDBNull(6) ? null : reader.GetString(6),
-                reader.GetInt16(7)));
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.IsDBNull(3) ? null : reader.GetString(3),
+                reader.IsDBNull(4) ? null : reader.GetString(4),
+                reader.GetInt16(5)));
         }
         return list;
     }
@@ -175,14 +171,13 @@ public class LookupRepository
         await cmd.ExecuteNonQueryAsync();
     }
 
-    public async Task AddCategoryAsync(short? parentId, string name, string slug, string? description, short displayOrder)
+    public async Task AddCategoryAsync(string name, string slug, string? description, short displayOrder)
     {
         await using var conn = await _db.OpenConnectionAsync();
         const string sql = @"
-            INSERT INTO categories (parent_category_id, category_name, slug, icon_name, description, display_order)
-            VALUES (@pId, @name, @slug, 'bi-tag', @desc, @ord);";
+            INSERT INTO categories (category_name, slug, icon_name, description, display_order)
+            VALUES (@name, @slug, 'bi-tag', @desc, @ord);";
         await using var cmd = new NpgsqlCommand(sql, conn);
-        cmd.Parameters.AddWithValue("pId", (object?)parentId ?? DBNull.Value);
         cmd.Parameters.AddWithValue("name", name.Trim());
         cmd.Parameters.AddWithValue("slug", slug.Trim().ToLowerInvariant());
         cmd.Parameters.AddWithValue("desc", (object?)description?.Trim() ?? DBNull.Value);

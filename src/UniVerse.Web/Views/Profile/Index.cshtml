@@ -35,7 +35,7 @@
             @if (Model.IsOwnProfile)
             {
                 <div class="d-flex gap-2">
-                    <a class="btn btn-sm btn-outline-primary" asp-action="Edit"><i class="bi bi-pencil me-1"></i>1:1 Profili Düzenle</a>
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Edit"><i class="bi bi-pencil me-1"></i>Profili Düzenle</a>
                     <a class="btn btn-sm btn-outline-secondary" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-key me-1"></i>Şifre Değiştir</a>
                 </div>
             }
@@ -43,61 +43,17 @@
     </div>
 </div>
 
-<div class="row g-4">
-    <!-- Sol Sütun: İtibar Günlüğü -->
-    <div class="col-lg-5">
-        <div class="uv-card p-3 mb-4">
-            <h6 class="fw-bold mb-3"><i class="bi bi-graph-up-arrow text-success me-1"></i>Son İtibar Puanı Hareketleri</h6>
-            @foreach (var r in Model.ReputationLogs)
-            {
-                <div class="d-flex justify-content-between small border-bottom py-1">
-                    <span>@r.ReasonCode</span>
-                    <span class="fw-bold @(r.PointsDelta > 0 ? "text-success" : "text-danger")">
-                        @(r.PointsDelta > 0 ? $"+{r.PointsDelta}" : r.PointsDelta.ToString())
-                    </span>
-                </div>
-            }
-        </div>
-
-        @if (Model.IsOwnProfile && Model.Warnings.Any())
-        {
-            <div class="uv-card p-3 border-danger">
-                <h6 class="fw-bold text-danger mb-2">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i>Uyarı Sicilim — Zayıf Varlık (user_warnings)
-                </h6>
-                @foreach (var w in Model.Warnings)
-                {
-                    <div class="small border-bottom py-2">
-                        <div><strong>Uyarı #@w.WarningSeqNo</strong> (-@w.PenaltyPoints puan) — Moderatör: @@@w.ModeratorUsername</div>
-                        <div class="text-secondary">@w.WarningReason</div>
-                    </div>
-                }
-            </div>
-        }
-    </div>
-
-    <!-- Sağ Sütun: Sorulan Sorular ve Favoriler -->
-    <div class="col-lg-7">
-        <h6 class="fw-bold mb-2">Sorduğu Sorular (@Model.AskedQuestions.Count)</h6>
+<div>
+    <h6 class="fw-bold mb-3">Sorduğu Sorular (@Model.AskedQuestions.Count)</h6>
+    @if (!Model.AskedQuestions.Any())
+    {
+        <div class="uv-card p-4 text-center text-muted small">Henüz sorulmuş bir soru bulunmuyor.</div>
+    }
+    else
+    {
         @foreach (var q in Model.AskedQuestions)
         {
             <partial name="_QuestionCard" model="q" />
         }
-
-        @if (Model.IsOwnProfile)
-        {
-            <h6 class="fw-bold mt-4 mb-2"><i class="bi bi-bookmark-star-fill text-warning me-1"></i>Favori Sorularım (M:N question_bookmarks)</h6>
-            @if (!Model.BookmarkedQuestions.Any())
-            {
-                <div class="uv-card p-3 small text-muted">Henüz favoriye eklediğiniz bir soru bulunmuyor.</div>
-            }
-            else
-            {
-                @foreach (var bq in Model.BookmarkedQuestions)
-                {
-                    <partial name="_QuestionCard" model="bq" />
-                }
-            }
-        }
-    </div>
+    }
 </div>

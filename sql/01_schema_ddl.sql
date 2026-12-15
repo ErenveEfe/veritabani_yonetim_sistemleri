@@ -2,7 +2,7 @@
 -- PROJE ADI : UniVerse - Üniversite Öğrencileri Soru-Cevap ve Yardımlaşma Platformu
 -- DERS      : BMT-311 Veri Tabanı Yönetim Sistemleri (Şube 2)
 -- VTYS      : PostgreSQL 16+
--- DOSYA     : 01_schema_ddl.sql (Fiziksel Tablolar ve Bütünlük Kısıtları - 3NF)
+-- DOSYA     : 01_schema_ddl.sql (Fiziksel Tablolar ve Bütünlük Kısıtları - 3NF, 10 Tablo)
 -- =============================================================================
 
 BEGIN;
@@ -103,15 +103,18 @@ CREATE TABLE departments (
 COMMENT ON TABLE departments IS 'Üniversitelere bağlı fakülte ve akademik bölümler.';
 
 -- =============================================================================
--- 5. USERS (Kullanıcı Hesapları - Güçlü Varlık | 3NF: city/uni department üzerinden türetilir)
+-- 5. USERS (Kullanıcı Hesapları ve Profil Bilgileri - Güçlü Varlık | 3NF)
 -- =============================================================================
 CREATE TABLE users (
     user_id           BIGINT GENERATED ALWAYS AS IDENTITY,
     role_id           SMALLINT     NOT NULL,
     department_id     INTEGER      NOT NULL,
     username          VARCHAR(40)  NOT NULL,
+    full_name         VARCHAR(100) NOT NULL,
     email             VARCHAR(150) NOT NULL,
     password_hash     VARCHAR(255) NOT NULL,
+    bio               VARCHAR(500),
+    avatar_url        VARCHAR(255),
     is_edu_verified   BOOLEAN      NOT NULL DEFAULT FALSE,
     reputation_points INTEGER      NOT NULL DEFAULT 0,
     account_status    VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE',
@@ -131,59 +134,36 @@ CREATE TABLE users (
     CONSTRAINT chk_users_status CHECK (account_status IN ('ACTIVE', 'SUSPENDED', 'BANNED'))
 );
 
-COMMENT ON TABLE users IS 'Kullanıcı kimlik doğrulama, rol, bölüm ve itibar bilgileri (3NF uyumlu).';
+COMMENT ON TABLE users IS 'Kullanıcı kimlik doğrulama, profil, rol, bölüm ve itibar bilgileri (3NF uyumlu).';
 
 -- =============================================================================
--- 6. USER_PROFILES (Öğrenci Profil Detayları | users 1:1 user_profiles)
--- =============================================================================
-CREATE TABLE user_profiles (
-    user_id            BIGINT       NOT NULL,
-    full_name          VARCHAR(100) NOT NULL,
-    bio                VARCHAR(500),
-    avatar_url         VARCHAR(255),
-    updated_at         TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-
-    CONSTRAINT pk_user_profiles PRIMARY KEY (user_id),
-    CONSTRAINT fk_user_profiles_user FOREIGN KEY (user_id)
-        REFERENCES users (user_id) ON UPDATE CASCADE ON DELETE CASCADE
-);
-
-COMMENT ON TABLE user_profiles IS 'Kullanıcı tablosu ile bire-bir (1:1) ilişkili öğrenci yaşam ve profil bilgileri.';
-
--- =============================================================================
--- 7. CATEGORIES (Soru Kategorileri - Öz-İlişkili / Unary 1:N)
+-- 6. CATEGORIES (Soru Kategorileri - Güçlü Varlık)
 -- =============================================================================
 CREATE TABLE categories (
-    category_id        SMALLINT GENERATED ALWAYS AS IDENTITY,
-    parent_category_id SMALLINT,
-    category_name      VARCHAR(80)  NOT NULL,
-    slug               VARCHAR(90)  NOT NULL,
-    icon_name          VARCHAR(50),
-    description        VARCHAR(255),
-    display_order      SMALLINT     NOT NULL DEFAULT 0,
-    is_active          BOOLEAN      NOT NULL DEFAULT TRUE,
+    category_id   SMALLINT GENERATED ALWAYS AS IDENTITY,
+    category_name VARCHAR(80)  NOT NULL,
+    slug          VARCHAR(90)  NOT NULL,
+    icon_name     VARCHAR(50),
+    description   VARCHAR(255),
+    display_order SMALLINT     NOT NULL DEFAULT 0,
+    is_active     BOOLEAN      NOT NULL DEFAULT TRUE,
 
     CONSTRAINT pk_categories PRIMARY KEY (category_id),
-    CONSTRAINT fk_categories_parent FOREIGN KEY (parent_category_id)
-        REFERENCES categories (category_id) ON UPDATE CASCADE ON DELETE SET NULL,
     CONSTRAINT uq_categories_name UNIQUE (category_name),
-    CONSTRAINT uq_categories_slug UNIQUE (slug),
-    CONSTRAINT chk_categories_not_self_parent CHECK (parent_category_id IS NULL OR parent_category_id <> category_id)
+    CONSTRAINT uq_categories_slug UNIQUE (slug)
 );
 
-COMMENT ON TABLE categories IS 'Ana ve alt kategorileri tutan öz-ilişkili (self-referencing) kategori ağacı.';
+COMMENT ON TABLE categories IS 'Soru kategorilerini tutar.';
 
 -- =============================================================================
--- 8. QUESTIONS (Sorular - Kapsam Kısıtlı 3NF Güçlü Varlık)
+-- 7. QUESTIONS (Sorular - Kapsam Kısıtlı 3NF Güçlü Varlık)
 -- =============================================================================
 CREATE TABLE questions (
     question_id          BIGINT GENERATED ALWAYS AS IDENTITY,
     author_id            BIGINT       NOT NULL,
     category_id          SMALLINT     NOT NULL,
     scope_type           VARCHAR(15)  NOT NULL DEFAULT 'GENERAL',
-    target_city_id       SMALLINT,
     target_university_id INTEGER,
-    target_department_id INTEGER,
     title                VARCHAR(200) NOT NULL,
     body                 TEXT         NOT NULL,
     view_count           INTEGER      NOT NULL DEFAULT 0,
@@ -197,22 +177,16 @@ CREATE TABLE questions (
         REFERENCES users (user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_questions_category FOREIGN KEY (category_id)
         REFERENCES categories (category_id) ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_questions_target_city FOREIGN KEY (target_city_id)
-        REFERENCES cities (city_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_questions_target_uni FOREIGN KEY (target_university_id)
         REFERENCES universities (university_id) ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_questions_target_dept FOREIGN KEY (target_department_id)
-        REFERENCES departments (department_id) ON UPDATE CASCADE ON DELETE RESTRICT,
 
     CONSTRAINT chk_questions_scope_type CHECK (
-        scope_type IN ('GENERAL', 'CITY', 'UNIVERSITY', 'DEPARTMENT')
+        scope_type IN ('GENERAL', 'UNIVERSITY')
     ),
-    -- 3NF Kapsam Hedefleme Kısıtı: Yalnızca seçilen kapsamın hedef anahtarı dolu olabilir
+    -- Kapsam Hedefleme Kısıtı: GENERAL ise üniversite boş, UNIVERSITY ise dolu olmalıdır
     CONSTRAINT chk_questions_scope_targets CHECK (
-        (scope_type = 'GENERAL'    AND target_city_id IS NULL     AND target_university_id IS NULL     AND target_department_id IS NULL) OR
-        (scope_type = 'CITY'       AND target_city_id IS NOT NULL AND target_university_id IS NULL     AND target_department_id IS NULL) OR
-        (scope_type = 'UNIVERSITY' AND target_city_id IS NULL     AND target_university_id IS NOT NULL AND target_department_id IS NULL) OR
-        (scope_type = 'DEPARTMENT' AND target_city_id IS NULL     AND target_university_id IS NULL     AND target_department_id IS NOT NULL)
+        (scope_type = 'GENERAL'    AND target_university_id IS NULL) OR
+        (scope_type = 'UNIVERSITY' AND target_university_id IS NOT NULL)
     ),
     CONSTRAINT chk_questions_title_len CHECK (CHAR_LENGTH(TRIM(title)) >= 10),
     CONSTRAINT chk_questions_body_len CHECK (CHAR_LENGTH(TRIM(body)) >= 20),
@@ -220,10 +194,10 @@ CREATE TABLE questions (
     CONSTRAINT chk_questions_status CHECK (status IN ('PUBLISHED', 'HIDDEN', 'CLOSED'))
 );
 
-COMMENT ON TABLE questions IS 'Genel, şehir, üniversite veya bölüm kapsamlı öğrenci soruları.';
+COMMENT ON TABLE questions IS 'Genel veya üniversite kapsamlı öğrenci soruları.';
 
 -- =============================================================================
--- 10. QUESTION_REVISIONS (Zayıf Varlık #1 - Soru Düzenleme Geçmişi)
+-- 8. QUESTION_REVISIONS (Zayıf Varlık - Soru Düzenleme Geçmişi)
 -- =============================================================================
 CREATE TABLE question_revisions (
     question_id BIGINT       NOT NULL,
@@ -245,52 +219,31 @@ CREATE TABLE question_revisions (
 COMMENT ON TABLE question_revisions IS 'Zayıf Varlık: Soru güncellendiğinde önceki sürümleri tutar (Kısmi Anahtar: revision_no).';
 
 -- =============================================================================
--- 10. QUESTION_BOOKMARKS (M:N Ara Tablo | users M:N questions)
--- =============================================================================
-CREATE TABLE question_bookmarks (
-    user_id     BIGINT      NOT NULL,
-    question_id BIGINT      NOT NULL,
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-
-    CONSTRAINT pk_question_bookmarks PRIMARY KEY (user_id, question_id),
-    CONSTRAINT fk_qbookmarks_user FOREIGN KEY (user_id)
-        REFERENCES users (user_id) ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT fk_qbookmarks_question FOREIGN KEY (question_id)
-        REFERENCES questions (question_id) ON UPDATE CASCADE ON DELETE CASCADE
-);
-
-COMMENT ON TABLE question_bookmarks IS 'Kullanıcıların takip etmek için favoriye eklediği sorular (M:N).';
-
--- =============================================================================
--- 13. ANSWERS (Cevaplar ve Alt Yanıtlar | questions 1:N answers & Öz-İlişkili 1:N)
+-- 9. ANSWERS (Cevaplar | questions 1:N answers)
 -- =============================================================================
 CREATE TABLE answers (
-    answer_id        BIGINT GENERATED ALWAYS AS IDENTITY,
-    question_id      BIGINT      NOT NULL,
-    author_id        BIGINT      NOT NULL,
-    parent_answer_id BIGINT,
-    body             TEXT        NOT NULL,
-    is_accepted      BOOLEAN     NOT NULL DEFAULT FALSE,
-    status           VARCHAR(15) NOT NULL DEFAULT 'PUBLISHED',
-    created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    answer_id   BIGINT GENERATED ALWAYS AS IDENTITY,
+    question_id BIGINT      NOT NULL,
+    author_id   BIGINT      NOT NULL,
+    body        TEXT        NOT NULL,
+    is_accepted BOOLEAN     NOT NULL DEFAULT FALSE,
+    status      VARCHAR(15) NOT NULL DEFAULT 'PUBLISHED',
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT pk_answers PRIMARY KEY (answer_id),
     CONSTRAINT fk_answers_question FOREIGN KEY (question_id)
         REFERENCES questions (question_id) ON UPDATE CASCADE ON DELETE CASCADE,
     CONSTRAINT fk_answers_author FOREIGN KEY (author_id)
         REFERENCES users (user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_answers_parent FOREIGN KEY (parent_answer_id)
-        REFERENCES answers (answer_id) ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT chk_answers_not_self_parent CHECK (parent_answer_id IS NULL OR parent_answer_id <> answer_id),
     CONSTRAINT chk_answers_body_len CHECK (CHAR_LENGTH(TRIM(body)) >= 5),
     CONSTRAINT chk_answers_status CHECK (status IN ('PUBLISHED', 'HIDDEN'))
 );
 
-COMMENT ON TABLE answers IS 'Sorulara verilen cevaplar, alt yanıtlar ve kabul edilen en iyi cevap bilgisi.';
+COMMENT ON TABLE answers IS 'Sorulara verilen cevaplar ve kabul edilen en iyi cevap bilgisi.';
 
 -- =============================================================================
--- 14. VOTES (Oylama Sistemi - Exclusive Arc Kısıtlı)
+-- 10. VOTES (Oylama Sistemi - Exclusive Arc Kısıtlı)
 -- =============================================================================
 CREATE TABLE votes (
     vote_id     BIGINT GENERATED ALWAYS AS IDENTITY,
@@ -316,93 +269,5 @@ CREATE TABLE votes (
 );
 
 COMMENT ON TABLE votes IS 'Sorulara veya cevaplara verilen +1 / -1 yönlü oylar.';
-
--- =============================================================================
--- 13. REPUTATION_LOGS (İtibar Puanı Hareket Günlüğü)
--- =============================================================================
-CREATE TABLE reputation_logs (
-    log_id             BIGINT GENERATED ALWAYS AS IDENTITY,
-    user_id            BIGINT      NOT NULL,
-    points_delta       INTEGER     NOT NULL,
-    reason_code        VARCHAR(40) NOT NULL,
-    source_question_id BIGINT,
-    source_answer_id   BIGINT,
-    created_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-
-    CONSTRAINT pk_reputation_logs PRIMARY KEY (log_id),
-    CONSTRAINT fk_replogs_user FOREIGN KEY (user_id)
-        REFERENCES users (user_id) ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT fk_replogs_question FOREIGN KEY (source_question_id)
-        REFERENCES questions (question_id) ON UPDATE CASCADE ON DELETE SET NULL,
-    CONSTRAINT fk_replogs_answer FOREIGN KEY (source_answer_id)
-        REFERENCES answers (answer_id) ON UPDATE CASCADE ON DELETE SET NULL,
-    CONSTRAINT chk_replogs_nonzero CHECK (points_delta <> 0)
-);
-
-COMMENT ON TABLE reputation_logs IS 'Kullanıcı itibar puanı değişimlerinin denetim günlüğü.';
-
--- =============================================================================
--- 18. MODERATION_REPORTS (Şikayet ve Moderasyon Kayıtları)
--- =============================================================================
-CREATE TABLE moderation_reports (
-    report_id          BIGINT GENERATED ALWAYS AS IDENTITY,
-    reporter_id        BIGINT       NOT NULL,
-    target_question_id BIGINT,
-    target_answer_id   BIGINT,
-    reason_category    VARCHAR(25)  NOT NULL,
-    description        VARCHAR(500) NOT NULL,
-    status             VARCHAR(15)  NOT NULL DEFAULT 'PENDING',
-    reviewed_by        BIGINT,
-    resolution_note    VARCHAR(500),
-    created_at         TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    resolved_at        TIMESTAMPTZ,
-
-    CONSTRAINT pk_moderation_reports PRIMARY KEY (report_id),
-    CONSTRAINT fk_mreports_reporter FOREIGN KEY (reporter_id)
-        REFERENCES users (user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_mreports_question FOREIGN KEY (target_question_id)
-        REFERENCES questions (question_id) ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT fk_mreports_answer FOREIGN KEY (target_answer_id)
-        REFERENCES answers (answer_id) ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT fk_mreports_reviewer FOREIGN KEY (reviewed_by)
-        REFERENCES users (user_id) ON UPDATE CASCADE ON DELETE SET NULL,
-    CONSTRAINT chk_mreports_reason CHECK (
-        reason_category IN ('SPAM', 'HAKARET', 'YANLIS_BILGI', 'KONU_DISI', 'DIGER')
-    ),
-    CONSTRAINT chk_mreports_status CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
-    -- Exclusive Arc: Şikayet yalnızca bir soruya VEYA bir cevaba yönelik olabilir
-    CONSTRAINT chk_mreports_exclusive_target CHECK (
-        (target_question_id IS NOT NULL AND target_answer_id IS NULL) OR
-        (target_question_id IS NULL     AND target_answer_id IS NOT NULL)
-    )
-);
-
-COMMENT ON TABLE moderation_reports IS 'Topluluk tarafından bildirilen uygunsuz soru/cevap şikayetleri ve inceleme kararları.';
-
--- =============================================================================
--- 19. USER_WARNINGS (Zayıf Varlık #2 - Kullanıcı Uyarı Sicili)
--- =============================================================================
-CREATE TABLE user_warnings (
-    user_id        BIGINT       NOT NULL,
-    warning_seq_no SMALLINT     NOT NULL,
-    moderator_id   BIGINT       NOT NULL,
-    report_id      BIGINT,
-    warning_reason VARCHAR(300) NOT NULL,
-    penalty_points INTEGER      NOT NULL DEFAULT 0,
-    expires_at     TIMESTAMPTZ,
-    created_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-
-    CONSTRAINT pk_user_warnings PRIMARY KEY (user_id, warning_seq_no),
-    CONSTRAINT fk_uwarnings_user FOREIGN KEY (user_id)
-        REFERENCES users (user_id) ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT fk_uwarnings_moderator FOREIGN KEY (moderator_id)
-        REFERENCES users (user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_uwarnings_report FOREIGN KEY (report_id)
-        REFERENCES moderation_reports (report_id) ON UPDATE CASCADE ON DELETE SET NULL,
-    CONSTRAINT chk_uwarnings_seq_pos CHECK (warning_seq_no > 0),
-    CONSTRAINT chk_uwarnings_penalty_nonneg CHECK (penalty_points >= 0)
-);
-
-COMMENT ON TABLE user_warnings IS 'Zayıf Varlık: Kural ihlali yapan kullanıcılara verilen sıralı uyarı sicili (Kısmi Anahtar: warning_seq_no).';
 
 COMMIT;

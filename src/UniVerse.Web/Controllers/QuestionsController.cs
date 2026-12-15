@@ -31,9 +31,7 @@ public class QuestionsController : Controller
 
         var feed = await _questions.GetFeedAsync(
             tab,
-            User.GetCityId(),
             User.GetUniversityId(),
-            User.GetDepartmentId(),
             categoryId);
 
         ViewBag.ActiveTab = tab;
@@ -52,9 +50,7 @@ public class QuestionsController : Controller
         if (!health.IsReady) return RedirectToAction("Setup", "Home");
 
         ViewBag.Filter = filter;
-        ViewBag.Cities = await _lookups.GetCitiesAsync();
         ViewBag.Universities = await _lookups.GetUniversitiesAsync();
-        ViewBag.Departments = await _lookups.GetDepartmentsAsync();
         ViewBag.Categories = await _lookups.GetCategoriesAsync();
 
         var results = await _questions.SearchQuestionsAsync(filter);
@@ -78,9 +74,7 @@ public class QuestionsController : Controller
         await PopulateScopeLookupsAsync();
         return View(new CreateQuestionViewModel
         {
-            TargetCityId = User.GetCityId(),
-            TargetUniversityId = User.GetUniversityId(),
-            TargetDepartmentId = User.GetDepartmentId()
+            TargetUniversityId = User.GetUniversityId()
         });
     }
 
@@ -89,12 +83,8 @@ public class QuestionsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateQuestionViewModel model)
     {
-        if (model.ScopeType == "CITY" && !model.TargetCityId.HasValue)
-            ModelState.AddModelError(nameof(model.TargetCityId), "Şehir kapsamı için bir şehir seçmelisiniz.");
         if (model.ScopeType == "UNIVERSITY" && !model.TargetUniversityId.HasValue)
             ModelState.AddModelError(nameof(model.TargetUniversityId), "Üniversite kapsamı için bir üniversite seçmelisiniz.");
-        if (model.ScopeType == "DEPARTMENT" && !model.TargetDepartmentId.HasValue)
-            ModelState.AddModelError(nameof(model.TargetDepartmentId), "Bölüm kapsamı için bir bölüm seçmelisiniz.");
 
         if (!ModelState.IsValid)
         {
@@ -179,7 +169,7 @@ public class QuestionsController : Controller
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddAnswer(long questionId, string body, long? parentAnswerId)
+    public async Task<IActionResult> AddAnswer(long questionId, string body)
     {
         if (string.IsNullOrWhiteSpace(body) || body.Trim().Length < 5)
         {
@@ -189,7 +179,7 @@ public class QuestionsController : Controller
 
         try
         {
-            await _questions.AddAnswerAsync(questionId, User.GetUserId()!.Value, body, parentAnswerId);
+            await _questions.AddAnswerAsync(questionId, User.GetUserId()!.Value, body);
             TempData["Success"] = "Yanıtınız başarıyla eklendi.";
         }
         catch (PostgresException ex)
@@ -243,21 +233,9 @@ public class QuestionsController : Controller
         return RedirectToAction(nameof(Details), new { id = returnQuestionId });
     }
 
-    [Authorize]
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ToggleBookmark(long questionId)
-    {
-        var added = await _questions.ToggleBookmarkAsync(User.GetUserId()!.Value, questionId);
-        TempData["Success"] = added ? "Soru favorilerinize eklendi." : "Soru favorilerinizden çıkarıldı.";
-        return RedirectToAction(nameof(Details), new { id = questionId });
-    }
-
     private async Task PopulateScopeLookupsAsync()
     {
         ViewBag.Categories = await _lookups.GetCategoriesAsync();
-        ViewBag.Cities = await _lookups.GetCitiesAsync();
         ViewBag.Universities = await _lookups.GetUniversitiesAsync();
-        ViewBag.Departments = await _lookups.GetDepartmentsAsync();
     }
 }

@@ -47,7 +47,6 @@ builder.Services.AddSingleton<DbConnectionFactory>();
 builder.Services.AddScoped<LookupRepository>();
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<QuestionRepository>();
-builder.Services.AddScoped<ModerationRepository>();
 builder.Services.AddSingleton<PasswordPolicyService>();
 
 // Cookie Tabanlı Kimlik Doğrulama ve 3 Rol (STUDENT, MODERATOR, ADMIN) Yetkilendirmesi

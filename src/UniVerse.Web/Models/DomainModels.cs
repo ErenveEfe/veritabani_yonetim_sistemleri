@@ -80,26 +80,8 @@ public class ChangePasswordViewModel
 }
 
 // =============================================================================
-// 2. 1:1 PROFİL, İTİBAR VE UYARI SİCİLİ MODELLERİ
+// 2. PROFİL MODELLERİ
 // =============================================================================
-
-public record ReputationLogItem(
-    long LogId,
-    int PointsDelta,
-    string ReasonCode,
-    long? SourceQuestionId,
-    long? SourceAnswerId,
-    DateTimeOffset CreatedAt
-);
-
-public record UserWarningItem(
-    short WarningSeqNo,
-    string ModeratorUsername,
-    string WarningReason,
-    int PenaltyPoints,
-    DateTimeOffset? ExpiresAt,
-    DateTimeOffset CreatedAt
-);
 
 public class UserProfilePageViewModel
 {
@@ -119,10 +101,7 @@ public class UserProfilePageViewModel
     public DateTimeOffset CreatedAt { get; set; }
     public bool IsOwnProfile { get; set; }
 
-    public List<ReputationLogItem> ReputationLogs { get; set; } = new();
-    public List<QuestionFeedItem> BookmarkedQuestions { get; set; } = new();
     public List<QuestionFeedItem> AskedQuestions { get; set; } = new();
-    public List<UserWarningItem> Warnings { get; set; } = new();
 }
 
 public class EditProfileViewModel
@@ -168,9 +147,7 @@ public class QuestionSearchFilter
 {
     public string? Query { get; set; }
     public string? ScopeType { get; set; }
-    public short? CityId { get; set; }
     public int? UniversityId { get; set; }
-    public int? DepartmentId { get; set; }
     public short? CategoryId { get; set; }
     public bool? OnlyResolved { get; set; }
 }
@@ -184,7 +161,6 @@ public class AnswerItem
     public bool AuthorIsVerified { get; set; }
     public string AuthorUniversity { get; set; } = string.Empty;
     public string AuthorTrustLevel { get; set; } = string.Empty;
-    public long? ParentAnswerId { get; set; }
     public string Body { get; set; } = string.Empty;
     public bool IsAccepted { get; set; }
     public int VoteScore { get; set; }
@@ -221,7 +197,6 @@ public class QuestionDetailViewModel
     public string Status { get; set; } = "PUBLISHED";
     public int VoteScore { get; set; }
     public short? CurrentUserVote { get; set; }
-    public bool IsBookmarked { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 
@@ -245,9 +220,7 @@ public class CreateQuestionViewModel
     [Required]
     public string ScopeType { get; set; } = "GENERAL";
 
-    public short? TargetCityId { get; set; }
     public int? TargetUniversityId { get; set; }
-    public int? TargetDepartmentId { get; set; }
 }
 
 public class EditQuestionViewModel
@@ -267,7 +240,7 @@ public class EditQuestionViewModel
 }
 
 // =============================================================================
-// 4. LİDERLİK TABLOSU, MODERASYON VE YÖNETİM (ADMIN CRUD) MODELLERİ
+// 4. LİDERLİK TABLOSU VE YÖNETİM (ADMIN CRUD) MODELLERİ
 // =============================================================================
 
 public record UniversityLeaderboardItem(
@@ -280,30 +253,6 @@ public record UniversityLeaderboardItem(
     int ResolvedQuestions,
     decimal ResolutionRatePct,
     long TotalReputation
-);
-
-public record ModerationQueueItem(
-    long ReportId,
-    string ReasonCategory,
-    string ReportDescription,
-    DateTimeOffset ReportedAt,
-    string ReporterUsername,
-    string TargetType,
-    long TargetId,
-    string TargetPreview,
-    long OffenderUserId,
-    string OffenderUsername,
-    string OffenderStatus,
-    int ActiveWarningCount
-);
-
-public record ResolvedReportItem(
-    long ReportId,
-    string ReasonCategory,
-    string Status,
-    string ModeratorUsername,
-    string? ResolutionNote,
-    DateTimeOffset? ResolvedAt
 );
 
 public record CityItem(short CityId, short PlateCode, string CityName, string RegionName);
@@ -332,8 +281,6 @@ public record DepartmentOptionItem(
 
 public record CategoryItem(
     short CategoryId,
-    short? ParentCategoryId,
-    string? ParentCategoryName,
     string CategoryName,
     string Slug,
     string? IconName,
