@@ -108,7 +108,6 @@ CREATE TABLE users (
     email             VARCHAR(150) NOT NULL,
     password_hash     VARCHAR(255) NOT NULL,
     bio               VARCHAR(500),
-    avatar_url        VARCHAR(255),
     is_edu_verified   BOOLEAN      NOT NULL DEFAULT FALSE,
     reputation_points INTEGER      NOT NULL DEFAULT 0,
     account_status    VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE',

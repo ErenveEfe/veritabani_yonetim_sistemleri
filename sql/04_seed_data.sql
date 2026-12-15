@@ -66,40 +66,40 @@ OVERRIDING SYSTEM VALUE VALUES
 -- -----------------------------------------------------------------------------
 INSERT INTO users (
     user_id, role_id, department_id, username, full_name, email, password_hash,
-    bio, avatar_url, is_edu_verified, reputation_points, account_status
+    bio, is_edu_verified, reputation_points, account_status
 )
 OVERRIDING SYSTEM VALUE VALUES
 (1, 1, 1, 'universe_admin', 'Sistem Yöneticisi', 'admin@ogr.sakarya.edu.tr',
  '$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW',
- 'UniVerse platformu kurucu sistem yöneticisi.', '/img/avatars/admin.png', TRUE, 120, 'ACTIVE'),
+ 'UniVerse platformu kurucu sistem yöneticisi.', TRUE, 120, 'ACTIVE'),
 
 (2, 2, 1, 'mehmet_mod', 'Mehmet Yılmaz', 'mehmet@ogr.sakarya.edu.tr',
  '$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW',
- 'SAÜ Bilgisayar Müh., VTYS ve arka uç geliştirme meraklısı.', '/img/avatars/u2.png', TRUE, 70, 'ACTIVE'),
+ 'SAÜ Bilgisayar Müh., VTYS ve arka uç geliştirme meraklısı.', TRUE, 70, 'ACTIVE'),
 
 (3, 2, 4, 'zeynep_itu', 'Zeynep Arslan', 'zeynep@itu.edu.tr',
  '$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW',
- 'İTÜ Ayazağa kampüs moderatörü. Staj ve Erasmus sorularına yardımcı olurum.', '/img/avatars/u3.png', TRUE, 85, 'ACTIVE'),
+ 'İTÜ Ayazağa kampüs moderatörü. Staj ve Erasmus sorularına yardımcı olurum.', TRUE, 85, 'ACTIVE'),
 
 (4, 3, 2, 'ali_yazilim', 'Ali Kaya', 'ali.kaya@ogr.sakarya.edu.tr',
  '$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW',
- 'Serdivan bölgesinde barınma ve ulaşım konularında deneyimliyim.', '/img/avatars/u4.png', TRUE, 35, 'ACTIVE'),
+ 'Serdivan bölgesinde barınma ve ulaşım konularında deneyimliyim.', TRUE, 35, 'ACTIVE'),
 
 (5, 3, 6, 'elif_odtu', 'Elif Demir', 'elif.demir@metu.edu.tr',
  '$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW',
- 'ODTÜ Elektrik-Elektronik öğrencisi.', '/img/avatars/u5.png', TRUE, 55, 'ACTIVE'),
+ 'ODTÜ Elektrik-Elektronik öğrencisi.', TRUE, 55, 'ACTIVE'),
 
 (6, 3, 7, 'burak_ege', 'Burak Yılmaz', 'burak.yilmaz@ogrenci.ege.edu.tr',
  '$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW',
- 'Bornova ve Ege Tıp ders notları üzerine paylaşımlar yapıyorum.', '/img/avatars/u6.png', TRUE, 30, 'ACTIVE'),
+ 'Bornova ve Ege Tıp ders notları üzerine paylaşımlar yapıyorum.', TRUE, 30, 'ACTIVE'),
 
 (7, 3, 8, 'selin_estu', 'Selin Çelik', 'selin@eskisehir.edu.tr',
  '$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW',
- 'Eskişehir''e yeni geldim, kampüs hayatını keşfediyorum.', '/img/avatars/u7.png', TRUE, 25, 'ACTIVE'),
+ 'Eskişehir''e yeni geldim, kampüs hayatını keşfediyorum.', TRUE, 25, 'ACTIVE'),
 
 (8, 3, 3, 'emre_aday', 'Emre Şahin', 'emre.aday@gmail.com',
  '$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW',
- 'Yatay geçiş ve yurt araştırıyorum.', '/img/avatars/u8.png', FALSE, 10, 'ACTIVE');
+ 'Yatay geçiş ve yurt araştırıyorum.', FALSE, 10, 'ACTIVE');
 
 -- -----------------------------------------------------------------------------
 -- 6. CATEGORIES (Düz Kategori Listesi)
