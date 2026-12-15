@@ -198,7 +198,6 @@ public class QuestionDetailViewModel
     public int VoteScore { get; set; }
     public short? CurrentUserVote { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
-    public DateTimeOffset UpdatedAt { get; set; }
 
     public List<AnswerItem> Answers { get; set; } = new();
     public List<QuestionRevisionItem> Revisions { get; set; } = new();
@@ -264,7 +263,6 @@ public record UniversityItem(
     string UniversityName,
     string UniversityType,
     string EmailDomain,
-    short? FoundedYear,
     bool IsActive
 );
 

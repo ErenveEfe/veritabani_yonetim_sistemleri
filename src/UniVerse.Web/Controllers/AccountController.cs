@@ -55,7 +55,6 @@ public class AccountController : Controller
             return View(model);
         }
 
-        await _users.TouchLastLoginAsync(user.UserId);
         var principal = ClaimsPrincipalExtensions.ToClaimsPrincipal(
             user, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);

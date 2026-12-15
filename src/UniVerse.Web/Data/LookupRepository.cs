@@ -32,7 +32,7 @@ public class LookupRepository
         await using var conn = await _db.OpenConnectionAsync();
         const string sql = @"
             SELECT u.university_id, u.city_id, c.city_name, u.university_name,
-                   u.university_type, u.email_domain, u.founded_year, u.is_active
+                   u.university_type, u.email_domain, u.is_active
             FROM universities u
             JOIN cities c ON c.city_id = u.city_id
             ORDER BY u.university_name;";
@@ -47,8 +47,7 @@ public class LookupRepository
                 reader.GetString(3),
                 reader.GetString(4),
                 reader.GetString(5),
-                reader.IsDBNull(6) ? null : reader.GetInt16(6),
-                reader.GetBoolean(7)));
+                reader.GetBoolean(6)));
         }
         return list;
     }
@@ -109,18 +108,17 @@ public class LookupRepository
     // ADMIN CRUD: Üniversite, Bölüm ve Kategori Ekleme / Güncelleme / Silme
     // -------------------------------------------------------------------------
 
-    public async Task AddUniversityAsync(short cityId, string name, string type, string emailDomain, short? foundedYear)
+    public async Task AddUniversityAsync(short cityId, string name, string type, string emailDomain)
     {
         await using var conn = await _db.OpenConnectionAsync();
         const string sql = @"
-            INSERT INTO universities (city_id, university_name, university_type, email_domain, founded_year)
-            VALUES (@cityId, @name, @type, @domain, @year);";
+            INSERT INTO universities (city_id, university_name, university_type, email_domain)
+            VALUES (@cityId, @name, @type, @domain);";
         await using var cmd = new NpgsqlCommand(sql, conn);
         cmd.Parameters.AddWithValue("cityId", cityId);
         cmd.Parameters.AddWithValue("name", name.Trim());
         cmd.Parameters.AddWithValue("type", type);
         cmd.Parameters.AddWithValue("domain", emailDomain.Trim().ToLowerInvariant());
-        cmd.Parameters.AddWithValue("year", (object?)foundedYear ?? DBNull.Value);
         await cmd.ExecuteNonQueryAsync();
     }
 

@@ -35,11 +35,11 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddUniversity(short cityId, string universityName, string universityType, string emailDomain, short? foundedYear)
+    public async Task<IActionResult> AddUniversity(short cityId, string universityName, string universityType, string emailDomain)
     {
         try
         {
-            await _lookups.AddUniversityAsync(cityId, universityName, universityType, emailDomain, foundedYear);
+            await _lookups.AddUniversityAsync(cityId, universityName, universityType, emailDomain);
             TempData["Success"] = $"'{universityName}' üniversitesi başarıyla eklendi.";
         }
         catch (PostgresException ex)

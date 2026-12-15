@@ -10,11 +10,11 @@ BEGIN;
 -- -----------------------------------------------------------------------------
 -- 1. ROLES (3 Farklı Kullanıcı Tipi)
 -- -----------------------------------------------------------------------------
-INSERT INTO roles (role_id, role_code, role_name, description)
+INSERT INTO roles (role_id, role_code, role_name)
 OVERRIDING SYSTEM VALUE VALUES
-(1, 'ADMIN',     'Sistem Yöneticisi',    'Tüm üniversite, bölüm, kategori ve kullanıcı yönetimi yetkisine sahiptir.'),
-(2, 'MODERATOR', 'Kampüs Moderatörü',    'Soru ve cevapları düzenleme, silme ve en iyi cevap seçme yetkisine sahiptir.'),
-(3, 'STUDENT',   'Üniversite Öğrencisi', 'Soru sorma, cevaplama, oylama ve en iyi cevap seçme yetkisine sahiptir.');
+(1, 'ADMIN',     'Sistem Yöneticisi'),
+(2, 'MODERATOR', 'Kampüs Moderatörü'),
+(3, 'STUDENT',   'Üniversite Öğrencisi');
 
 -- -----------------------------------------------------------------------------
 -- 2. CITIES (Örnek Türkiye Şehirleri)
@@ -33,16 +33,16 @@ OVERRIDING SYSTEM VALUE VALUES
 -- -----------------------------------------------------------------------------
 -- 3. UNIVERSITIES (Devlet ve Vakıf Üniversiteleri)
 -- -----------------------------------------------------------------------------
-INSERT INTO universities (university_id, city_id, university_name, university_type, email_domain, website_url, founded_year)
+INSERT INTO universities (university_id, city_id, university_name, university_type, email_domain)
 OVERRIDING SYSTEM VALUE VALUES
-(1, 5, 'Sakarya Üniversitesi',                 'DEVLET', 'ogr.sakarya.edu.tr', 'https://www.sakarya.edu.tr',   1992),
-(2, 1, 'İstanbul Teknik Üniversitesi',         'DEVLET', 'itu.edu.tr',         'https://www.itu.edu.tr',       1773),
-(3, 2, 'Orta Doğu Teknik Üniversitesi',        'DEVLET', 'metu.edu.tr',        'https://www.metu.edu.tr',      1956),
-(4, 3, 'Ege Üniversitesi',                     'DEVLET', 'ogrenci.ege.edu.tr', 'https://www.ege.edu.tr',       1955),
-(5, 4, 'Eskişehir Teknik Üniversitesi',        'DEVLET', 'eskisehir.edu.tr',   'https://www.eskisehir.edu.tr', 2018),
-(6, 2, 'İhsan Doğramacı Bilkent Üniversitesi', 'VAKIF',  'ug.bilkent.edu.tr',  'https://w3.bilkent.edu.tr',    1984),
-(7, 6, 'Bursa Uludağ Üniversitesi',            'DEVLET', 'ogr.uludag.edu.tr',  'https://www.uludag.edu.tr',    1975),
-(8, 7, 'Akdeniz Üniversitesi',                 'DEVLET', 'ogr.akdeniz.edu.tr', 'https://www.akdeniz.edu.tr',   1982);
+(1, 5, 'Sakarya Üniversitesi',                 'DEVLET', 'ogr.sakarya.edu.tr'),
+(2, 1, 'İstanbul Teknik Üniversitesi',         'DEVLET', 'itu.edu.tr'),
+(3, 2, 'Orta Doğu Teknik Üniversitesi',        'DEVLET', 'metu.edu.tr'),
+(4, 3, 'Ege Üniversitesi',                     'DEVLET', 'ogrenci.ege.edu.tr'),
+(5, 4, 'Eskişehir Teknik Üniversitesi',        'DEVLET', 'eskisehir.edu.tr'),
+(6, 2, 'İhsan Doğramacı Bilkent Üniversitesi', 'VAKIF',  'ug.bilkent.edu.tr'),
+(7, 6, 'Bursa Uludağ Üniversitesi',            'DEVLET', 'ogr.uludag.edu.tr'),
+(8, 7, 'Akdeniz Üniversitesi',                 'DEVLET', 'ogr.akdeniz.edu.tr');
 
 -- -----------------------------------------------------------------------------
 -- 4. DEPARTMENTS (Akademik Bölümler)

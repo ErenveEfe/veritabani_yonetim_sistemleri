@@ -78,7 +78,6 @@ SELECT
     q.is_resolved,
     q.status,
     q.created_at,
-    q.updated_at,
     COALESCE(v_stats.net_score, 0) AS vote_score,
     COALESCE(a_stats.answer_count, 0) AS answer_count
 FROM questions q

@@ -85,15 +85,6 @@ public class UserRepository
             reader.GetString(14));
     }
 
-    public async Task TouchLastLoginAsync(long userId)
-    {
-        await using var conn = await _db.OpenConnectionAsync();
-        await using var cmd = new NpgsqlCommand(
-            "UPDATE users SET last_login_at = NOW() WHERE user_id = @id;", conn);
-        cmd.Parameters.AddWithValue("id", userId);
-        await cmd.ExecuteNonQueryAsync();
-    }
-
     /// <summary>
     /// Yeni öğrenci kaydı oluşturur.
     /// E-posta uzantısı üniversitenin email_domain alanı ile eşleşirse is_edu_verified = TRUE atanır.

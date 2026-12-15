@@ -139,7 +139,7 @@ public class QuestionRepository
                    fn_calculate_user_trust_level(q.author_id),
                    q.category_id, v.category_name, q.scope_type, v.scope_label,
                    q.title, q.body, q.view_count, q.is_resolved, q.status,
-                   v.vote_score, q.created_at, q.updated_at,
+                   v.vote_score, q.created_at,
                    (SELECT vote_value FROM votes WHERE question_id = q.question_id AND voter_id = @viewerId LIMIT 1)
             FROM questions q
             JOIN vw_question_feed_detailed v ON v.question_id = q.question_id
@@ -175,8 +175,7 @@ public class QuestionRepository
                 Status = r.GetString(15),
                 VoteScore = r.GetInt32(16),
                 CreatedAt = r.GetFieldValue<DateTimeOffset>(17),
-                UpdatedAt = r.GetFieldValue<DateTimeOffset>(18),
-                CurrentUserVote = r.IsDBNull(19) ? null : r.GetInt16(19)
+                CurrentUserVote = r.IsDBNull(18) ? null : r.GetInt16(18)
             };
         }
 

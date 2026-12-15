@@ -28,11 +28,9 @@ DROP TABLE IF EXISTS roles CASCADE;
 -- 1. ROLES (Kullanıcı Yetki Rolleri - Güçlü Varlık)
 -- =============================================================================
 CREATE TABLE roles (
-    role_id     SMALLINT GENERATED ALWAYS AS IDENTITY,
-    role_code   VARCHAR(30)  NOT NULL,
-    role_name   VARCHAR(60)  NOT NULL,
-    description VARCHAR(255),
-    created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    role_id   SMALLINT GENERATED ALWAYS AS IDENTITY,
+    role_code VARCHAR(30) NOT NULL,
+    role_name VARCHAR(60) NOT NULL,
 
     CONSTRAINT pk_roles PRIMARY KEY (role_id),
     CONSTRAINT uq_roles_code UNIQUE (role_code),
@@ -66,8 +64,6 @@ CREATE TABLE universities (
     university_name VARCHAR(150) NOT NULL,
     university_type VARCHAR(15)  NOT NULL,
     email_domain    VARCHAR(100) NOT NULL,
-    website_url     VARCHAR(200),
-    founded_year    SMALLINT,
     is_active       BOOLEAN      NOT NULL DEFAULT TRUE,
 
     CONSTRAINT pk_universities PRIMARY KEY (university_id),
@@ -75,8 +71,7 @@ CREATE TABLE universities (
         REFERENCES cities (city_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT uq_universities_name UNIQUE (university_name),
     CONSTRAINT uq_universities_domain UNIQUE (email_domain),
-    CONSTRAINT chk_universities_type CHECK (university_type IN ('DEVLET', 'VAKIF')),
-    CONSTRAINT chk_universities_year CHECK (founded_year IS NULL OR (founded_year BETWEEN 1453 AND 2100))
+    CONSTRAINT chk_universities_type CHECK (university_type IN ('DEVLET', 'VAKIF'))
 );
 
 COMMENT ON TABLE universities IS 'Şehirlere bağlı üniversiteler ve kurumsal .edu.tr doğrulama alan adları.';
@@ -118,7 +113,6 @@ CREATE TABLE users (
     reputation_points INTEGER      NOT NULL DEFAULT 0,
     account_status    VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE',
     created_at        TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    last_login_at     TIMESTAMPTZ,
 
     CONSTRAINT pk_users PRIMARY KEY (user_id),
     CONSTRAINT fk_users_role FOREIGN KEY (role_id)
@@ -168,7 +162,6 @@ CREATE TABLE questions (
     is_resolved          BOOLEAN      NOT NULL DEFAULT FALSE,
     status               VARCHAR(15)  NOT NULL DEFAULT 'PUBLISHED',
     created_at           TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    updated_at           TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
 
     CONSTRAINT pk_questions PRIMARY KEY (question_id),
     CONSTRAINT fk_questions_author FOREIGN KEY (author_id)
@@ -227,7 +220,6 @@ CREATE TABLE answers (
     is_accepted BOOLEAN     NOT NULL DEFAULT FALSE,
     status      VARCHAR(15) NOT NULL DEFAULT 'PUBLISHED',
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT pk_answers PRIMARY KEY (answer_id),
     CONSTRAINT fk_answers_question FOREIGN KEY (question_id)
@@ -249,7 +241,6 @@ CREATE TABLE votes (
     question_id BIGINT,
     answer_id   BIGINT,
     vote_value  SMALLINT    NOT NULL,
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT pk_votes PRIMARY KEY (vote_id),
     CONSTRAINT fk_votes_voter FOREIGN KEY (voter_id)

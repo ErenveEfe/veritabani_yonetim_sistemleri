@@ -283,8 +283,6 @@ BEGIN
             OLD.question_id, v_next_rev, OLD.author_id, OLD.title, OLD.body,
             'Soru içeriği arayüz üzerinden güncellendi.'
         );
-
-        NEW.updated_at := NOW();
     END IF;
 
     RETURN NEW;
@@ -414,8 +412,8 @@ BEGIN
     END IF;
 
     -- Yeni en iyi cevabı işaretle ve soruyu çözüldü yap
-    UPDATE answers   SET is_accepted = TRUE, updated_at = NOW() WHERE answer_id = p_answer_id;
-    UPDATE questions SET is_resolved = TRUE, updated_at = NOW() WHERE question_id = p_question_id;
+    UPDATE answers   SET is_accepted = TRUE WHERE answer_id = p_answer_id;
+    UPDATE questions SET is_resolved = TRUE WHERE question_id = p_question_id;
 
     -- Soru sahibi kendi cevabını seçtiyse ek itibar ödülü verilmez
     IF v_a_author_id <> v_q_author_id THEN
