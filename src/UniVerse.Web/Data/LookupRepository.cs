@@ -111,30 +111,6 @@ public class LookupRepository
         return list;
     }
 
-    public async Task<List<BadgeItem>> GetAllBadgesAsync()
-    {
-        var list = new List<BadgeItem>();
-        await using var conn = await _db.OpenConnectionAsync();
-        const string sql = @"
-            SELECT badge_id, badge_code, badge_name, badge_tier, min_reputation, description
-            FROM badges
-            ORDER BY min_reputation ASC;";
-        await using var cmd = new NpgsqlCommand(sql, conn);
-        await using var reader = await cmd.ExecuteReaderAsync();
-        while (await reader.ReadAsync())
-        {
-            list.Add(new BadgeItem(
-                reader.GetInt16(0),
-                reader.GetString(1),
-                reader.GetString(2),
-                reader.GetString(3),
-                reader.GetInt32(4),
-                reader.GetString(5),
-                null));
-        }
-        return list;
-    }
-
     // -------------------------------------------------------------------------
     // ADMIN CRUD: Üniversite, Bölüm ve Kategori Ekleme / Güncelleme / Silme
     // -------------------------------------------------------------------------

@@ -46,10 +46,15 @@ LANGUAGE plpgsql
 STABLE
 AS $$
 DECLARE
+    v_query   TEXT;
     v_tsquery TSQUERY;
 BEGIN
-    IF p_query IS NOT NULL AND BTRIM(p_query) <> '' THEN
-        v_tsquery := websearch_to_tsquery('turkish', BTRIM(p_query));
+    v_query := NULLIF(BTRIM(p_query), '');
+    IF v_query IS NOT NULL THEN
+        v_tsquery := websearch_to_tsquery('turkish', v_query);
+        IF v_tsquery = ''::TSQUERY THEN
+            v_tsquery := NULL;
+        END IF;
     END IF;
 
     RETURN QUERY
@@ -73,7 +78,14 @@ BEGIN
     FROM vw_question_feed_detailed v
     JOIN questions q ON q.question_id = v.question_id
     WHERE v.status = 'PUBLISHED'
-      AND (v_tsquery IS NULL OR to_tsvector('turkish', q.title || ' ' || q.body) @@ v_tsquery)
+      AND (
+          v_query IS NULL
+          OR (v_tsquery IS NOT NULL AND to_tsvector('turkish', q.title || ' ' || q.body) @@ v_tsquery)
+          OR q.title ILIKE '%' || v_query || '%'
+          OR q.body ILIKE '%' || v_query || '%'
+          OR v.scope_label ILIKE '%' || v_query || '%'
+          OR v.category_name ILIKE '%' || v_query || '%'
+      )
       AND (p_scope_type    IS NULL OR v.scope_type           = p_scope_type)
       AND (p_city_id       IS NULL OR v.target_city_id       = p_city_id)
       AND (p_university_id IS NULL OR v.target_university_id = p_university_id)
@@ -269,38 +281,28 @@ CREATE TRIGGER trg_vote_reputation_effect
     EXECUTE FUNCTION fn_trg_vote_reputation_effect();
 
 -- -----------------------------------------------------------------------------
--- 2.3. TRIGGER #3: trg_sync_user_reputation_and_badges
---      Amaç: reputation_logs tablosuna her yeni kayıt eklendiğinde:
---            (1) users.reputation_points değerini 0'ın altına düşmeden günceller.
---            (2) Yeni puanla eşiği aşılan rozetleri user_badges tablosuna otomatik atar.
+-- 2.3. TRIGGER #3: trg_sync_user_reputation
+--      Amaç: reputation_logs tablosuna her yeni kayıt eklendiğinde
+--            users.reputation_points değerini 0'ın altına düşmeden günceller.
 -- -----------------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION fn_trg_sync_user_reputation_and_badges()
+CREATE OR REPLACE FUNCTION fn_trg_sync_user_reputation()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 AS $$
-DECLARE
-    v_updated_rep INTEGER;
 BEGIN
     UPDATE users
     SET reputation_points = GREATEST(0, reputation_points + NEW.points_delta)
-    WHERE user_id = NEW.user_id
-    RETURNING reputation_points INTO v_updated_rep;
-
-    INSERT INTO user_badges (user_id, badge_id)
-    SELECT NEW.user_id, b.badge_id
-    FROM badges b
-    WHERE b.min_reputation <= v_updated_rep
-    ON CONFLICT (user_id, badge_id) DO NOTHING;
+    WHERE user_id = NEW.user_id;
 
     RETURN NEW;
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_sync_user_reputation_and_badges ON reputation_logs;
-CREATE TRIGGER trg_sync_user_reputation_and_badges
+DROP TRIGGER IF EXISTS trg_sync_user_reputation ON reputation_logs;
+CREATE TRIGGER trg_sync_user_reputation
     AFTER INSERT ON reputation_logs
     FOR EACH ROW
-    EXECUTE FUNCTION fn_trg_sync_user_reputation_and_badges();
+    EXECUTE FUNCTION fn_trg_sync_user_reputation();
 
 -- -----------------------------------------------------------------------------
 -- 2.4. TRIGGER #4: trg_log_question_revision (Zayıf Varlık Otomasyonu)

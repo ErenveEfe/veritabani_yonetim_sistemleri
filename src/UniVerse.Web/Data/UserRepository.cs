@@ -218,25 +218,6 @@ public class UserRepository
             };
         }
 
-        // Kazanılan Rozetler (M:N user_badges)
-        const string badgesSql = @"
-            SELECT b.badge_id, b.badge_code, b.badge_name, b.badge_tier, b.min_reputation, b.description, ub.awarded_at
-            FROM user_badges ub
-            JOIN badges b ON b.badge_id = ub.badge_id
-            WHERE ub.user_id = @uId
-            ORDER BY b.min_reputation DESC;";
-        await using (var cmd = new NpgsqlCommand(badgesSql, conn))
-        {
-            cmd.Parameters.AddWithValue("uId", targetUserId);
-            await using var r = await cmd.ExecuteReaderAsync();
-            while (await r.ReadAsync())
-            {
-                vm.Badges.Add(new BadgeItem(
-                    r.GetInt16(0), r.GetString(1), r.GetString(2), r.GetString(3),
-                    r.GetInt32(4), r.GetString(5), r.GetFieldValue<DateTimeOffset>(6)));
-            }
-        }
-
         // Son İtibar Puanı Hareketleri
         const string repSql = @"
             SELECT log_id, points_delta, reason_code, source_question_id, source_answer_id, created_at

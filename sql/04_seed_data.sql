@@ -12,7 +12,7 @@ BEGIN;
 -- -----------------------------------------------------------------------------
 INSERT INTO roles (role_id, role_code, role_name, description)
 OVERRIDING SYSTEM VALUE VALUES
-(1, 'ADMIN',     'Sistem Yöneticisi', 'Tüm üniversite, bölüm, kategori, rozet ve kullanıcı yönetimi yetkisine sahiptir.'),
+(1, 'ADMIN',     'Sistem Yöneticisi', 'Tüm üniversite, bölüm, kategori ve kullanıcı yönetimi yetkisine sahiptir.'),
 (2, 'MODERATOR', 'Kampüs Moderatörü', 'Şikayet kuyruğunu inceleme, uygunsuz içerikleri gizleme ve uyarı verme yetkisine sahiptir.'),
 (3, 'STUDENT',   'Üniversite Öğrencisi', 'Soru sorma, cevaplama, oylama, favoriye ekleme ve en iyi cevap seçme yetkisine sahiptir.');
 
@@ -98,21 +98,10 @@ OVERRIDING SYSTEM VALUE VALUES
 (3,  NULL, 'Kampüs ve Şehir Ulaşımı',  'kampus-sehir-ulasim',   'bi-bus-front',   'Ring saatleri, öğrenci kartları, otobüs/tramvay hatları.', 3),
 (4,  NULL, 'Burs, Staj ve Kariyer',    'burs-staj-kariyer',     'bi-briefcase',   'KYK/vakıf bursları, zorunlu staj yerleri ve yarı zamanlı işler.', 4),
 (5,  NULL, 'Sosyal Yaşam ve Kulüpler', 'sosyal-yasam-kulupler', 'bi-people',      'Öğrenci toplulukları, yemekhane, etkinlikler ve şehir rehberi.', 5),
-(6,  1,    'Ders Kaydı ve ÇAP/Yandal', 'ders-kaydi-cap-yandal', 'bi-journal-check','SABİS/OBS ders seçimi, üstten ders alma ve ÇAP koşulları.', 6),
-(7,  2,    'KYK ve Yurt İzin/Nakil',   'kyk-yurt-nakil',        'bi-building',    'KYK yurt nakil, becayiş ve yemek/izin kuralları.', 7),
-(8,  4,    'Zorunlu Yaz Stajı',        'zorunlu-yaz-staji',     'bi-laptop',      'Mühendislik ve fakülte zorunlu staj kabul süreçleri.', 8);
+(6,  NULL, 'Diğer',                    'diger',                 'bi-three-dots',  'Diğer kategorilere girmeyen genel öğrenci soruları.', 6);
 
 -- -----------------------------------------------------------------------------
--- 8. BADGES (Rozetler - BRONZE, SILVER, GOLD)
--- -----------------------------------------------------------------------------
-INSERT INTO badges (badge_id, badge_code, badge_name, badge_tier, min_reputation, description, icon_url)
-OVERRIDING SYSTEM VALUE VALUES
-(1, 'FIRST_STEP',     'İlk Kıvılcım',    'BRONZE', 10,  'Toplulukta ilk 10 itibar puanına ulaşan yardımsever öğrenci.', '/img/badges/b1.svg'),
-(2, 'CAMPUS_GUIDE',   'Kampüs Rehberi',  'SILVER', 50,  'Cevaplarıyla 50 itibar puanını aşan deneyimli kampüs rehberi.', '/img/badges/b2.svg'),
-(3, 'UNI_MENTOR',     'Üniversite Bilgesi','GOLD', 100, '100+ itibar puanına ulaşarak öğrencilerin en güvendiği mentor olan üye.', '/img/badges/b3.svg');
-
--- -----------------------------------------------------------------------------
--- 10. QUESTIONS (4 Farklı Kapsam Türünün Tamamını Örneklendiren Sorular)
+-- 8. QUESTIONS (4 Farklı Kapsam Türünün Tamamını Örneklendiren Sorular)
 -- -----------------------------------------------------------------------------
 INSERT INTO questions (
     question_id, author_id, category_id, scope_type,
@@ -139,13 +128,13 @@ OVERRIDING SYSTEM VALUE VALUES
  76, FALSE, 'PUBLISHED'),
 
 -- Soru 4: GENERAL Kapsamı (Tüm Üniversiteler)
-(4, 5, 8, 'GENERAL', NULL, NULL, NULL,
+(4, 5, 4, 'GENERAL', NULL, NULL, NULL,
  'Mühendislik 2. sınıf sonunda zorunlu yaz stajı bulmak için ne zaman başvuru yapılmalı?',
  'Türkiye genelindeki savunma sanayii ve yazılım firmalarının yaz stajı başvuruları hangi aylarda açılıyor? CV ve GitHub profilinde özellikle nelere bakıyorlar?',
  215, FALSE, 'PUBLISHED'),
 
 -- Soru 5: CITY Kapsamı (İstanbul)
-(5, 3, 7, 'CITY', 1, NULL, NULL,
+(5, 3, 2, 'CITY', 1, NULL, NULL,
  'İstanbul''da KYK yurt nakil başvurusu kaç günde sonuçlanıyor?',
  'Avrupa yakasındaki bir KYK yurduna nakil talebi oluşturdum. Yakın zamanda İstanbul içi KYK nakil süreci yaşayan var mı, e-Devlet üzerinden onay ne kadar sürüyor?',
  64, FALSE, 'PUBLISHED');
@@ -227,7 +216,7 @@ INSERT INTO user_warnings (
 (8, 1, 2, 1, 'Topluluk kurallarına aykırı reklam/spam bağlantı paylaşımı.', 5, NOW() + INTERVAL '90 days');
 
 -- -----------------------------------------------------------------------------
--- 17. REPUTATION_LOGS & USER_BADGES (Trigger Öncesi/Sonrası İdempotent Yükleme)
+-- 14. REPUTATION_LOGS (Trigger Öncesi/Sonrası İdempotent Yükleme)
 -- -----------------------------------------------------------------------------
 INSERT INTO reputation_logs (user_id, points_delta, reason_code, source_question_id, source_answer_id)
 SELECT v.author_id, v.delta, v.reason, v.q_id, v.a_id
@@ -288,15 +277,8 @@ SET reputation_points = GREATEST(0, COALESCE((
     WHERE rl.user_id = u.user_id
 ), 0));
 
--- Puan eşiğini aşan kullanıcılara rozetlerini idempotent olarak ata
-INSERT INTO user_badges (user_id, badge_id)
-SELECT u.user_id, b.badge_id
-FROM users u
-JOIN badges b ON u.reputation_points >= b.min_reputation
-ON CONFLICT (user_id, badge_id) DO NOTHING;
-
 -- -----------------------------------------------------------------------------
--- 18. IDENTITY SEQUENCE SENKRONİZASYONU
+-- 15. IDENTITY SEQUENCE SENKRONİZASYONU
 --     (Uygulama arayüzünden yeni kayıt eklendiğinde PK çakışması yaşanmaması için)
 -- -----------------------------------------------------------------------------
 SELECT setval(pg_get_serial_sequence('roles', 'role_id'),               (SELECT MAX(role_id) FROM roles));
@@ -308,7 +290,6 @@ SELECT setval(pg_get_serial_sequence('categories', 'category_id'),      (SELECT 
 SELECT setval(pg_get_serial_sequence('questions', 'question_id'),       (SELECT MAX(question_id) FROM questions));
 SELECT setval(pg_get_serial_sequence('answers', 'answer_id'),           (SELECT MAX(answer_id) FROM answers));
 SELECT setval(pg_get_serial_sequence('votes', 'vote_id'),               (SELECT MAX(vote_id) FROM votes));
-SELECT setval(pg_get_serial_sequence('badges', 'badge_id'),             (SELECT MAX(badge_id) FROM badges));
 SELECT setval(pg_get_serial_sequence('reputation_logs', 'log_id'),      (SELECT MAX(log_id) FROM reputation_logs));
 SELECT setval(pg_get_serial_sequence('moderation_reports', 'report_id'),(SELECT MAX(report_id) FROM moderation_reports));
 

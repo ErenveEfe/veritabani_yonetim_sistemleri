@@ -375,7 +375,7 @@ public class QuestionRepository
 
     /// <summary>
     /// Oylama işlemi — trg_validate_vote_rules, trg_vote_reputation_effect ve
-    /// trg_sync_user_reputation_and_badges tetikleyicilerini çalıştırır!
+    /// trg_sync_user_reputation tetikleyicilerini çalıştırır!
     /// </summary>
     public async Task CastOrToggleVoteAsync(long voterId, long? questionId, long? answerId, short voteValue)
     {

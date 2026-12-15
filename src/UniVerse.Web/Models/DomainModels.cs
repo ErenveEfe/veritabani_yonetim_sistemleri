@@ -80,18 +80,8 @@ public class ChangePasswordViewModel
 }
 
 // =============================================================================
-// 2. 1:1 PROFİL, ROZET, İTİBAR VE UYARI SİCİLİ MODELLERİ
+// 2. 1:1 PROFİL, İTİBAR VE UYARI SİCİLİ MODELLERİ
 // =============================================================================
-
-public record BadgeItem(
-    short BadgeId,
-    string BadgeCode,
-    string BadgeName,
-    string BadgeTier,
-    int MinReputation,
-    string Description,
-    DateTimeOffset? AwardedAt
-);
 
 public record ReputationLogItem(
     long LogId,
@@ -129,7 +119,6 @@ public class UserProfilePageViewModel
     public DateTimeOffset CreatedAt { get; set; }
     public bool IsOwnProfile { get; set; }
 
-    public List<BadgeItem> Badges { get; set; } = new();
     public List<ReputationLogItem> ReputationLogs { get; set; } = new();
     public List<QuestionFeedItem> BookmarkedQuestions { get; set; } = new();
     public List<QuestionFeedItem> AskedQuestions { get; set; } = new();
@@ -372,5 +361,4 @@ public class AdminDashboardViewModel
     public List<DepartmentOptionItem> Departments { get; set; } = new();
     public List<CategoryItem> Categories { get; set; } = new();
     public List<AdminUserItem> Users { get; set; } = new();
-    public List<BadgeItem> Badges { get; set; } = new();
 }

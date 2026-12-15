@@ -11,8 +11,6 @@ BEGIN;
 DROP TABLE IF EXISTS user_warnings CASCADE;
 DROP TABLE IF EXISTS moderation_reports CASCADE;
 DROP TABLE IF EXISTS reputation_logs CASCADE;
-DROP TABLE IF EXISTS user_badges CASCADE;
-DROP TABLE IF EXISTS badges CASCADE;
 DROP TABLE IF EXISTS votes CASCADE;
 DROP TABLE IF EXISTS answers CASCADE;
 DROP TABLE IF EXISTS question_bookmarks CASCADE;
@@ -320,45 +318,7 @@ CREATE TABLE votes (
 COMMENT ON TABLE votes IS 'Sorulara veya cevaplara verilen +1 / -1 yönlü oylar.';
 
 -- =============================================================================
--- 15. BADGES (Rozet Tanımları - Güçlü Varlık)
--- =============================================================================
-CREATE TABLE badges (
-    badge_id       SMALLINT GENERATED ALWAYS AS IDENTITY,
-    badge_code     VARCHAR(40)  NOT NULL,
-    badge_name     VARCHAR(80)  NOT NULL,
-    badge_tier     VARCHAR(15)  NOT NULL,
-    min_reputation INTEGER      NOT NULL,
-    description    VARCHAR(255) NOT NULL,
-    icon_url       VARCHAR(255),
-
-    CONSTRAINT pk_badges PRIMARY KEY (badge_id),
-    CONSTRAINT uq_badges_code UNIQUE (badge_code),
-    CONSTRAINT uq_badges_name UNIQUE (badge_name),
-    CONSTRAINT chk_badges_tier CHECK (badge_tier IN ('BRONZE', 'SILVER', 'GOLD')),
-    CONSTRAINT chk_badges_min_rep CHECK (min_reputation >= 0)
-);
-
-COMMENT ON TABLE badges IS 'İtibar puanı eşiklerine göre kazanılan rozet tanımları.';
-
--- =============================================================================
--- 16. USER_BADGES (M:N Ara Tablo | users M:N badges)
--- =============================================================================
-CREATE TABLE user_badges (
-    user_id    BIGINT      NOT NULL,
-    badge_id   SMALLINT    NOT NULL,
-    awarded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-
-    CONSTRAINT pk_user_badges PRIMARY KEY (user_id, badge_id),
-    CONSTRAINT fk_ubadges_user FOREIGN KEY (user_id)
-        REFERENCES users (user_id) ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT fk_ubadges_badge FOREIGN KEY (badge_id)
-        REFERENCES badges (badge_id) ON UPDATE CASCADE ON DELETE RESTRICT
-);
-
-COMMENT ON TABLE user_badges IS 'Kullanıcıların kazandığı rozetler ve kazanılma zamanları (M:N).';
-
--- =============================================================================
--- 17. REPUTATION_LOGS (İtibar Puanı Hareket Günlüğü)
+-- 13. REPUTATION_LOGS (İtibar Puanı Hareket Günlüğü)
 -- =============================================================================
 CREATE TABLE reputation_logs (
     log_id             BIGINT GENERATED ALWAYS AS IDENTITY,

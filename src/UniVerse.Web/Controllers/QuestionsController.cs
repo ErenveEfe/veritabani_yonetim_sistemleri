@@ -217,7 +217,7 @@ public class QuestionsController : Controller
         try
         {
             await _questions.AcceptBestAnswerAsync(questionId, answerId, User.GetUserId()!.Value);
-            TempData["Success"] = "En İyi Cevap 'sp_accept_best_answer' saklı yordamı ile seçildi; itibar puanları ve hak edilen rozetler otomatik işlendi!";
+            TempData["Success"] = "En İyi Cevap 'sp_accept_best_answer' saklı yordamı ile seçildi; itibar puanları otomatik işlendi!";
         }
         catch (PostgresException ex)
         {
@@ -234,7 +234,7 @@ public class QuestionsController : Controller
         try
         {
             await _questions.CastOrToggleVoteAsync(User.GetUserId()!.Value, questionId, answerId, voteValue);
-            TempData["Success"] = "Oyunuz kaydedildi (İtibar ve Rozet Trigger'ları çalıştırıldı).";
+            TempData["Success"] = "Oyunuz kaydedildi (İtibar Trigger'ları çalıştırıldı).";
         }
         catch (PostgresException ex)
         {

@@ -28,8 +28,7 @@ public class AdminController : Controller
             Universities = await _lookups.GetUniversitiesAsync(),
             Departments = await _lookups.GetDepartmentsAsync(),
             Categories = await _lookups.GetCategoriesAsync(),
-            Users = await _users.GetAllUsersForAdminAsync(),
-            Badges = await _lookups.GetAllBadgesAsync()
+            Users = await _users.GetAllUsersForAdminAsync()
         };
         return View(vm);
     }
