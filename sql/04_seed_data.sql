@@ -19,16 +19,16 @@ OVERRIDING SYSTEM VALUE VALUES
 -- -----------------------------------------------------------------------------
 -- 2. CITIES (Örnek Türkiye Şehirleri)
 -- -----------------------------------------------------------------------------
-INSERT INTO cities (city_id, plate_code, city_name, region_name)
+INSERT INTO cities (city_id, plate_code, city_name)
 OVERRIDING SYSTEM VALUE VALUES
-(1, 34, 'İstanbul',  'Marmara'),
-(2,  6, 'Ankara',    'İç Anadolu'),
-(3, 35, 'İzmir',     'Ege'),
-(4, 26, 'Eskişehir', 'İç Anadolu'),
-(5, 54, 'Sakarya',   'Marmara'),
-(6, 16, 'Bursa',     'Marmara'),
-(7,  7, 'Antalya',   'Akdeniz'),
-(8, 42, 'Konya',     'İç Anadolu');
+(1, 34, 'İstanbul'),
+(2,  6, 'Ankara'),
+(3, 35, 'İzmir'),
+(4, 26, 'Eskişehir'),
+(5, 54, 'Sakarya'),
+(6, 16, 'Bursa'),
+(7,  7, 'Antalya'),
+(8, 42, 'Konya');
 
 -- -----------------------------------------------------------------------------
 -- 3. UNIVERSITIES (Devlet ve Vakıf Üniversiteleri)

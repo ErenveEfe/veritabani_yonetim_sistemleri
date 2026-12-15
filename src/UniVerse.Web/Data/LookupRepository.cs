@@ -13,7 +13,7 @@ public class LookupRepository
     {
         var list = new List<CityItem>();
         await using var conn = await _db.OpenConnectionAsync();
-        const string sql = "SELECT city_id, plate_code, city_name, region_name FROM cities ORDER BY city_name;";
+        const string sql = "SELECT city_id, plate_code, city_name FROM cities ORDER BY city_name;";
         await using var cmd = new NpgsqlCommand(sql, conn);
         await using var reader = await cmd.ExecuteReaderAsync();
         while (await reader.ReadAsync())
@@ -21,8 +21,7 @@ public class LookupRepository
             list.Add(new CityItem(
                 reader.GetInt16(0),
                 reader.GetInt16(1),
-                reader.GetString(2),
-                reader.GetString(3)));
+                reader.GetString(2)));
         }
         return list;
     }

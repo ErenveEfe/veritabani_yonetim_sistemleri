@@ -255,7 +255,7 @@ public record UniversityLeaderboardItem(
     long TotalReputation
 );
 
-public record CityItem(short CityId, short PlateCode, string CityName, string RegionName);
+public record CityItem(short CityId, short PlateCode, string CityName);
 
 public record UniversityItem(
     int UniversityId,

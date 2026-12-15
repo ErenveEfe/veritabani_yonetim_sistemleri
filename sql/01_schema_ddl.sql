@@ -45,10 +45,9 @@ COMMENT ON TABLE roles IS 'Sistemdeki kullanıcı yetki gruplarını (Öğrenci,
 -- 2. CITIES (Şehirler - Güçlü Varlık)
 -- =============================================================================
 CREATE TABLE cities (
-    city_id     SMALLINT GENERATED ALWAYS AS IDENTITY,
-    plate_code  SMALLINT    NOT NULL,
-    city_name   VARCHAR(60) NOT NULL,
-    region_name VARCHAR(40) NOT NULL,
+    city_id    SMALLINT GENERATED ALWAYS AS IDENTITY,
+    plate_code SMALLINT    NOT NULL,
+    city_name  VARCHAR(60) NOT NULL,
 
     CONSTRAINT pk_cities PRIMARY KEY (city_id),
     CONSTRAINT uq_cities_plate UNIQUE (plate_code),
@@ -56,7 +55,7 @@ CREATE TABLE cities (
     CONSTRAINT chk_cities_plate_range CHECK (plate_code BETWEEN 1 AND 81)
 );
 
-COMMENT ON TABLE cities IS 'Türkiye il plaka kodları, şehir adları ve coğrafi bölgeler.';
+COMMENT ON TABLE cities IS 'Türkiye il plaka kodları ve şehir adları.';
 
 -- =============================================================================
 -- 3. UNIVERSITIES (Üniversiteler - Güçlü Varlık | cities 1:N universities)
