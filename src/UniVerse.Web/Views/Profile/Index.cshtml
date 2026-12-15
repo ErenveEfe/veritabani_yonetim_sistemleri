@@ -14,7 +14,7 @@
                     <span class="badge bg-primary-subtle text-primary border"><i class="bi bi-patch-check-fill me-1"></i>.edu.tr Doğrulandı</span>
                 }
                 <span class="badge bg-dark">@Model.RoleName</span>
-                <span class="badge bg-warning text-dark">@Model.TrustLevel</span>
+                <span class="badge bg-warning text-dark">@DisplayLabels.TrustLevel(Model.TrustLevel)</span>
             </div>
 
             <div class="text-secondary small mb-2">

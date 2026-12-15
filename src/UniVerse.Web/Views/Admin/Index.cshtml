@@ -37,8 +37,8 @@
                 </div>
                 <div class="col-md-2">
                     <select name="universityType" class="form-select form-select-sm">
-                        <option value="DEVLET">DEVLET</option>
-                        <option value="VAKIF">VAKIF</option>
+                        <option value="DEVLET">Devlet</option>
+                        <option value="VAKIF">Vakıf</option>
                     </select>
                 </div>
                 <div class="col-md-2">
@@ -73,8 +73,8 @@
                                     </div>
                                     <div class="col-md-2">
                                         <select name="universityType" class="form-select form-select-sm">
-                                            <option value="DEVLET" selected="@(u.UniversityType == "DEVLET")">DEVLET</option>
-                                            <option value="VAKIF" selected="@(u.UniversityType == "VAKIF")">VAKIF</option>
+                                            <option value="DEVLET" selected="@(u.UniversityType == "DEVLET")">Devlet</option>
+                                            <option value="VAKIF" selected="@(u.UniversityType == "VAKIF")">Vakıf</option>
                                         </select>
                                     </div>
                                     <div class="col-md-3">
@@ -121,9 +121,9 @@
                 </div>
                 <div class="col-md-2 d-flex gap-1">
                     <select name="degreeLevel" class="form-select form-select-sm">
-                        <option value="LISANS">LISANS</option>
-                        <option value="ON_LISANS">ON_LISANS</option>
-                        <option value="LISANSUSTU">LISANSUSTU</option>
+                        <option value="LISANS">Lisans</option>
+                        <option value="ON_LISANS">Ön Lisans</option>
+                        <option value="LISANSUSTU">Lisansüstü</option>
                     </select>
                     <button type="submit" class="btn btn-sm btn-primary">Ekle</button>
                 </div>
@@ -148,7 +148,7 @@
                             <td class="ps-3">@d.UniversityName</td>
                             <td>@d.FacultyName</td>
                             <td class="fw-semibold">@d.DepartmentName</td>
-                            <td>@d.DegreeLevel</td>
+                            <td>@DisplayLabels.DegreeLevel(d.DegreeLevel)</td>
                             <td class="text-end pe-3">
                                 <form asp-action="DeleteDepartment" method="post">
                                     @Html.AntiForgeryToken()

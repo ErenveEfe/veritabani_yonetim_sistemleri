@@ -38,7 +38,7 @@
                         <select asp-for="DepartmentId" class="form-select">
                             @foreach (var d in departments)
                             {
-                                <option value="@d.DepartmentId">@d.UniversityName (@d.CityName) — @d.DepartmentName (@d.DegreeLevel)</option>
+                                <option value="@d.DepartmentId">@d.UniversityName (@d.CityName) — @d.DepartmentName (@DisplayLabels.DegreeLevel(d.DegreeLevel))</option>
                             }
                         </select>
                         <span asp-validation-for="DepartmentId" class="text-danger small"></span>

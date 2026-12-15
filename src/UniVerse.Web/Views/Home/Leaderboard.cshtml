@@ -38,7 +38,7 @@
                         <td>@item.CityName</td>
                         <td>
                             <span class="badge @(item.UniversityType == "DEVLET" ? "bg-primary-subtle text-primary" : "bg-info-subtle text-info-emphasis")">
-                                @item.UniversityType
+                                @DisplayLabels.UniversityType(item.UniversityType)
                             </span>
                         </td>
                         <td class="text-center">@item.TotalStudents</td>
