@@ -22,25 +22,25 @@
                 <div class="collapse navbar-collapse" id="uvNav">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Questions" asp-action="Index">
+                            <a class="nav-link text-nowrap" asp-controller="Questions" asp-action="Index">
                                 <i class="bi bi-chat-square-quote me-1"></i>Soru Akışı
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Questions" asp-action="Search">
+                            <a class="nav-link text-nowrap" asp-controller="Questions" asp-action="Search">
                                 <i class="bi bi-search me-1"></i>Gelişmiş Arama
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Leaderboard">
+                            <a class="nav-link text-nowrap" asp-controller="Home" asp-action="Leaderboard">
                                 <i class="bi bi-trophy me-1"></i>Üniversite Sıralaması
                             </a>
                         </li>
                         @if (User.IsInRole("ADMIN"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-info fw-semibold" asp-controller="Admin" asp-action="Index">
-                                    <i class="bi bi-sliders me-1"></i>Yönetim (CRUD)
+                                <a class="nav-link text-info fw-semibold text-nowrap" asp-controller="Admin" asp-action="Index">
+                                    <i class="bi bi-sliders me-1"></i>Yönetim Paneli
                                 </a>
                             </li>
                         }
@@ -48,7 +48,7 @@
 
                     <form class="d-flex me-lg-3 my-2 my-lg-0" asp-controller="Questions" asp-action="Search" method="get">
                         <div class="input-group input-group-sm">
-                            <input type="text" name="Query" value="@Context.Request.Query["Query"]" class="form-control border-0" placeholder="Sorularda Türkçe ara..." />
+                            <input type="text" name="Query" value="@Context.Request.Query["Query"]" class="form-control border-0" placeholder="Sorularda ara..." />
                             <button class="btn btn-warning fw-semibold" type="submit"><i class="bi bi-search"></i></button>
                         </div>
                     </form>
@@ -56,10 +56,10 @@
                     <div class="d-flex align-items-center gap-2">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <a class="btn btn-sm btn-warning fw-semibold" asp-controller="Questions" asp-action="Create">
+                            <a class="btn btn-sm btn-warning fw-semibold text-nowrap" asp-controller="Questions" asp-action="Create">
                                 <i class="bi bi-plus-lg me-1"></i>Soru Sor
                             </a>
-                            <a class="btn btn-sm btn-outline-light d-flex align-items-center gap-1" asp-controller="Profile" asp-action="Index" asp-route-id="">
+                            <a class="btn btn-sm btn-outline-light d-flex align-items-center gap-1 text-nowrap" asp-controller="Profile" asp-action="Index" asp-route-id="">
                                 <i class="bi bi-person-circle"></i>
                                 <span>@User.Identity.Name</span>
                                 <span class="badge bg-light text-dark ms-1">@DisplayLabels.Role(User.GetRoleCode())</span>
@@ -106,7 +106,7 @@
     <footer class="uv-footer py-3 text-muted small">
         <div class="container d-flex flex-wrap justify-content-between align-items-center">
             <div>
-                <strong>UniVerse</strong> — BMT-311 Veri Tabanı Yönetim Sistemleri Dönem Projesi (PostgreSQL 16 + C# ASP.NET Core MVC)
+                <strong>UniVerse</strong> - BMT-311 Veri Tabanı Yönetim Sistemleri Dönem Projesi
             </div>
             <div>
                 <a class="text-decoration-none text-secondary" asp-controller="Home" asp-action="Setup">

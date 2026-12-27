@@ -27,7 +27,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_votes_user_answer
     ON votes (voter_id, answer_id)
     WHERE answer_id IS NOT NULL;
 
--- 1.3. GIN İndeksi (Türkçe Tam Metin Arama - Uygulama Rubriği: Arama 5 Puan):
+-- 1.3. GIN İndeksi (Türkçe Tam Metin Arama):
 --      Soru başlığı ve metni üzerinde morfolojik Türkçe tam metin aramasını hızlandırır.
 CREATE INDEX IF NOT EXISTS idx_questions_fts_tr
     ON questions

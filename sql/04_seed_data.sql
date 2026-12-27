@@ -179,7 +179,7 @@ OVERRIDING SYSTEM VALUE VALUES
  FALSE, 'PUBLISHED');
 
 -- -----------------------------------------------------------------------------
--- 10. VOTES (Öz-Oylama Kuralına Tam Uyumlu Örnek Oylar — Trigger İtibarı Günceller)
+-- 10. VOTES (Örnek Oylar)
 -- -----------------------------------------------------------------------------
 INSERT INTO votes (vote_id, voter_id, question_id, answer_id, vote_value)
 OVERRIDING SYSTEM VALUE VALUES

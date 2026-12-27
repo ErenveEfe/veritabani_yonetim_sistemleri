@@ -41,7 +41,7 @@ public class QuestionsController : Controller
     }
 
     /// <summary>
-    /// Rubrik: Arama (5 Puan) — fn_search_questions (GIN Türkçe Tam Metin Arama + Çoklu Filtre)
+    /// Türkçe tam metin arama ve çoklu filtreleme.
     /// </summary>
     [HttpGet]
     public async Task<IActionResult> Search([FromQuery] QuestionSearchFilter filter)
@@ -95,12 +95,12 @@ public class QuestionsController : Controller
         try
         {
             var newId = await _questions.CreateQuestionAsync(User.GetUserId()!.Value, model);
-            TempData["Success"] = "Sorunuz 'sp_create_question' saklı yordamı ile yayınlandı!";
+            TempData["Success"] = "Sorunuz başarıyla yayınlandı.";
             return RedirectToAction(nameof(Details), new { id = newId });
         }
         catch (PostgresException ex)
         {
-            ModelState.AddModelError(string.Empty, $"Veritabanı kural uyarısı: {ex.MessageText}");
+            ModelState.AddModelError(string.Empty, ex.MessageText);
             await PopulateScopeLookupsAsync();
             return View(model);
         }
@@ -143,7 +143,7 @@ public class QuestionsController : Controller
                 model, User.GetUserId()!.Value, User.IsModeratorOrAdmin());
             if (!updated) return RedirectToAction("AccessDenied", "Account");
 
-            TempData["Success"] = "Soru güncellendi! Önceki sürüm 'trg_log_question_revision' Trigger'ı tarafından Zayıf Varlık (question_revisions) tablosuna otomatik arşivlendi.";
+            TempData["Success"] = "Soru güncellendi, önceki sürüm düzenleme geçmişine kaydedildi.";
             return RedirectToAction(nameof(Details), new { id = model.QuestionId });
         }
         catch (PostgresException ex)
@@ -161,7 +161,7 @@ public class QuestionsController : Controller
     {
         var ok = await _questions.DeleteQuestionAsync(id, User.GetUserId()!.Value, User.IsModeratorOrAdmin());
         TempData[ok ? "Success" : "Error"] = ok
-            ? "Soru ve bağlı zayıf varlık/cevap kayıtları (ON DELETE CASCADE) silindi."
+            ? "Soru ve bağlı cevaplar silindi."
             : "Bu soruyu silme yetkiniz bulunmuyor.";
         return RedirectToAction(nameof(Index));
     }
@@ -207,11 +207,11 @@ public class QuestionsController : Controller
         try
         {
             await _questions.AcceptBestAnswerAsync(questionId, answerId, User.GetUserId()!.Value);
-            TempData["Success"] = "En İyi Cevap 'sp_accept_best_answer' saklı yordamı ile seçildi; itibar puanları otomatik işlendi!";
+            TempData["Success"] = "En iyi cevap seçildi ve itibar puanları güncellendi.";
         }
         catch (PostgresException ex)
         {
-            TempData["Error"] = $"Prosedür Kuralı: {ex.MessageText}";
+            TempData["Error"] = ex.MessageText;
         }
         return RedirectToAction(nameof(Details), new { id = questionId });
     }
@@ -224,11 +224,11 @@ public class QuestionsController : Controller
         try
         {
             await _questions.CastOrToggleVoteAsync(User.GetUserId()!.Value, questionId, answerId, voteValue);
-            TempData["Success"] = "Oyunuz kaydedildi (İtibar Trigger'ları çalıştırıldı).";
+            TempData["Success"] = "Oyunuz kaydedildi.";
         }
         catch (PostgresException ex)
         {
-            TempData["Error"] = $"Trigger Engeli ({ex.SqlState}): {ex.MessageText}";
+            TempData["Error"] = ex.MessageText;
         }
         return RedirectToAction(nameof(Details), new { id = returnQuestionId });
     }

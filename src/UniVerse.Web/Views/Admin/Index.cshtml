@@ -1,12 +1,12 @@
 @model AdminDashboardViewModel
 @{
-    ViewData["Title"] = "Sistem Yönetim Paneli (CRUD)";
+    ViewData["Title"] = "Yönetim Paneli";
 }
 
 <div class="uv-hero p-4 mb-4">
-    <h4 class="fw-bold mb-1"><i class="bi bi-sliders text-primary me-2"></i>Sistem Yönetimi ve Çoklu Nesne CRUD Paneli</h4>
+    <h4 class="fw-bold mb-1"><i class="bi bi-sliders text-primary me-2"></i>Sistem Yönetim Paneli</h4>
     <p class="text-secondary small mb-0">
-        Yalnızca <code>ADMIN</code> rolüne açıktır. Üniversiteler, Akademik Bölümler, Kategoriler ve Kullanıcı Rol/Durumları üzerinde Ekleme, Listeleme, Güncelleme ve Silme (<code>ON DELETE RESTRICT</code> korumalı) işlemlerini gerçekleştirir.
+        Üniversiteler, akademik bölümler, kategoriler ve kullanıcı yetkilerini bu panelden yönetebilirsiniz.
     </p>
 </div>
 
@@ -250,7 +250,7 @@
                         <tr>
                             <td class="ps-3 fw-semibold">@@@u.Username</td>
                             <td>@u.Email</td>
-                            <td>@u.UniversityName — @u.DepartmentName</td>
+                            <td>@u.UniversityName - @u.DepartmentName</td>
                             <td class="fw-bold text-primary">@u.ReputationPoints</td>
                             <td>
                                 <form asp-action="UpdateUserRoleStatus" method="post" class="d-flex gap-1">

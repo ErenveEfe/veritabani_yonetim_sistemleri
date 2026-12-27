@@ -22,7 +22,7 @@
                     <select asp-for="DepartmentId" class="form-select">
                         @foreach (var d in departments)
                         {
-                            <option value="@d.DepartmentId">@d.UniversityName — @d.DepartmentName</option>
+                            <option value="@d.DepartmentId">@d.UniversityName - @d.DepartmentName</option>
                         }
                     </select>
                 </div>

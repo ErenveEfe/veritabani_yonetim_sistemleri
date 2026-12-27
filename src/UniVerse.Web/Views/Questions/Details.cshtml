@@ -78,13 +78,12 @@
                         }
                         <span class="badge bg-indigo-subtle text-primary border ms-1">@DisplayLabels.TrustLevel(Model.AuthorTrustLevel)</span>
                     </div>
-                    <div class="text-muted">@Model.AuthorUniversity — @Model.AuthorDepartment</div>
+                    <div class="text-muted">@Model.AuthorUniversity - @Model.AuthorDepartment</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Zayıf Varlık Gösterimi: question_revisions -->
     @if (Model.Revisions.Any())
     {
         <div class="accordion mt-3" id="revAcc">
@@ -92,7 +91,7 @@
                 <h2 class="accordion-header">
                     <button class="accordion-button collapsed py-2 small fw-semibold bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#revBody">
                         <i class="bi bi-clock-history me-2 text-primary"></i>
-                        Soru Düzenleme Geçmişi — Zayıf Varlık (question_revisions: @Model.Revisions.Count sürüm)
+                        Soru Düzenleme Geçmişi (@Model.Revisions.Count sürüm)
                     </button>
                 </h2>
                 <div id="revBody" class="accordion-collapse collapse" data-bs-parent="#revAcc">
@@ -100,7 +99,7 @@
                         @foreach (var rev in Model.Revisions)
                         {
                             <div class="border-bottom pb-2 mb-2">
-                                <div class="fw-bold">Revizyon #@rev.RevisionNo — @@@rev.EditorUsername (@rev.EditedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm"))</div>
+                                <div class="fw-bold">Revizyon #@rev.RevisionNo - @@@rev.EditorUsername (@rev.EditedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm"))</div>
                                 <div class="text-muted">Eski Başlık: @rev.OldTitle</div>
                                 <div class="text-secondary">@rev.OldBody</div>
                             </div>

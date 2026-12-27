@@ -219,7 +219,7 @@ public class QuestionRepository
             }
         }
 
-        // Zayıf Varlık #1: question_revisions (Trigger ile otomatik arşivlenen sürüm geçmişi)
+        // Soru düzenleme geçmişi
         const string revSql = @"
             SELECT qr.revision_no, u.username, qr.old_title, qr.old_body, qr.edit_reason, qr.edited_at
             FROM question_revisions qr
@@ -275,7 +275,7 @@ public class QuestionRepository
     }
 
     /// <summary>
-    /// Soru güncelleme — PostgreSQL tarafında trg_log_question_revision Trigger'ını otomatik ateşler!
+    /// Soru güncelleme (önceki sürüm tetikleyici ile kaydedilir).
     /// </summary>
     public async Task<bool> UpdateQuestionAsync(EditQuestionViewModel m, long actorId, bool isModeratorOrAdmin)
     {
@@ -355,8 +355,7 @@ public class QuestionRepository
     }
 
     /// <summary>
-    /// Oylama işlemi — trg_validate_vote_rules, trg_vote_reputation_effect ve
-    /// trg_sync_user_reputation tetikleyicilerini çalıştırır!
+    /// Oylama ekler, yönünü değiştirir veya geri çeker.
     /// </summary>
     public async Task CastOrToggleVoteAsync(long voterId, long? questionId, long? answerId, short voteValue)
     {

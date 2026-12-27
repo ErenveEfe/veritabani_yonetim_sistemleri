@@ -76,7 +76,7 @@ public class AdminController : Controller
         }
         catch (PostgresException ex) when (ex.SqlState == "23503")
         {
-            TempData["Error"] = "Referans Bütünlüğü Koruması (ON DELETE RESTRICT): Bu üniversiteye bağlı bölümler veya sorular bulunduğu için silinemez.";
+            TempData["Error"] = "Bu üniversiteye bağlı bölümler veya sorular bulunduğu için silinemez.";
         }
         return RedirectToAction(nameof(Index));
     }
@@ -108,7 +108,7 @@ public class AdminController : Controller
         }
         catch (PostgresException ex) when (ex.SqlState == "23503")
         {
-            TempData["Error"] = "Referans Bütünlüğü Koruması (ON DELETE RESTRICT): Bu bölüme kayıtlı öğrenciler bulunduğu için silinemez.";
+            TempData["Error"] = "Bu bölüme kayıtlı öğrenciler bulunduğu için silinemez.";
         }
         return RedirectToAction(nameof(Index));
     }
@@ -156,7 +156,7 @@ public class AdminController : Controller
         }
         catch (PostgresException ex) when (ex.SqlState == "23503")
         {
-            TempData["Error"] = "Referans Bütünlüğü Koruması (ON DELETE RESTRICT): Bu kategoride yayınlanmış sorular bulunduğu için silinemez.";
+            TempData["Error"] = "Bu kategoride yayınlanmış sorular bulunduğu için silinemez.";
         }
         return RedirectToAction(nameof(Index));
     }

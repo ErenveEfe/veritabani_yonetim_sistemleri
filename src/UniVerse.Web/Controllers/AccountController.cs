@@ -109,7 +109,7 @@ public class AccountController : Controller
         }
         catch (PostgresException ex) when (ex.SqlState == "23505")
         {
-            ModelState.AddModelError(string.Empty, "Bu kullanıcı adı veya e-posta adresi zaten kullanımda (UNIQUE kısıtı).");
+            ModelState.AddModelError(string.Empty, "Bu kullanıcı adı veya e-posta adresi zaten kullanımda.");
             ViewBag.Departments = await _lookups.GetDepartmentsAsync();
             return View(model);
         }

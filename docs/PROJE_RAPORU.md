@@ -1,6 +1,6 @@
 # BMT-311 VERİ TABANI YÖNETİM SİSTEMLERİ DÖNEM PROJESİ RAPORU
 
-**Proje Adı:** UniVerse — Üniversite Öğrencileri Soru-Cevap ve Yardımlaşma Platformu  
+**Proje Adı:** UniVerse - Üniversite Öğrencileri Soru-Cevap ve Yardımlaşma Platformu  
 **Ders:** BMT-311 Veri Tabanı Yönetim Sistemleri (Şube 2)  
 **GitHub Deposu:** https://github.com/ErenveEfe/veritabani_yonetim_sistemleri  
 
@@ -288,18 +288,18 @@ erDiagram
 #### 3.2.2. İlişkiler
 | İlişki | Kardinalite | Silme Kuralı | Açıklama |
 | :--- | :---: | :--- | :--- |
-| `roles` — `users` | `1:N` | `RESTRICT` | Her kullanıcının bir rolü vardır; kullanımdaki rol silinemez. |
-| `cities` — `universities` | `1:N` | `RESTRICT` | Her üniversite bir şehre bağlıdır. |
-| `universities` — `departments` | `1:N` | `RESTRICT` | Her bölüm bir üniversiteye bağlıdır. |
-| `departments` — `users` | `1:N` | `RESTRICT` | Her kullanıcı bir bölüme kayıtlıdır. |
-| `users` — `questions` | `1:N` | `RESTRICT` | Bir kullanıcı birden fazla soru sorabilir. |
-| `categories` — `questions` | `1:N` | `RESTRICT` | Her soru bir kategoriye aittir. |
-| `universities` — `questions` | `1:N` (opsiyonel) | `RESTRICT` | Yalnızca `UNIVERSITY` kapsamındaki sorular bir üniversiteyi hedefler. |
-| `questions` — `question_revisions` | `1:N` (tanımlayıcı) | `CASCADE` | Zayıf varlık ilişkisi; soru silinince revizyonlar da silinir. |
-| `questions` — `answers` | `1:N` | `CASCADE` | Bir sorunun birden fazla cevabı olabilir. |
-| `users` — `answers` | `1:N` | `RESTRICT` | Bir kullanıcı birden fazla cevap yazabilir. |
-| `users` — `votes` | `1:N` | `CASCADE` | Kullanıcı oyları; aynı içeriğe ikinci kez oy verilemez. |
-| `questions` / `answers` — `votes` | Exclusive Arc | `CASCADE` | Bir oy ya yalnızca bir soruya ya da yalnızca bir cevaba verilir. |
+| `roles` - `users` | `1:N` | `RESTRICT` | Her kullanıcının bir rolü vardır; kullanımdaki rol silinemez. |
+| `cities` - `universities` | `1:N` | `RESTRICT` | Her üniversite bir şehre bağlıdır. |
+| `universities` - `departments` | `1:N` | `RESTRICT` | Her bölüm bir üniversiteye bağlıdır. |
+| `departments` - `users` | `1:N` | `RESTRICT` | Her kullanıcı bir bölüme kayıtlıdır. |
+| `users` - `questions` | `1:N` | `RESTRICT` | Bir kullanıcı birden fazla soru sorabilir. |
+| `categories` - `questions` | `1:N` | `RESTRICT` | Her soru bir kategoriye aittir. |
+| `universities` - `questions` | `1:N` (opsiyonel) | `RESTRICT` | Yalnızca `UNIVERSITY` kapsamındaki sorular bir üniversiteyi hedefler. |
+| `questions` - `question_revisions` | `1:N` (tanımlayıcı) | `CASCADE` | Zayıf varlık ilişkisi; soru silinince revizyonlar da silinir. |
+| `questions` - `answers` | `1:N` | `CASCADE` | Bir sorunun birden fazla cevabı olabilir. |
+| `users` - `answers` | `1:N` | `RESTRICT` | Bir kullanıcı birden fazla cevap yazabilir. |
+| `users` - `votes` | `1:N` | `CASCADE` | Kullanıcı oyları; aynı içeriğe ikinci kez oy verilemez. |
+| `questions` / `answers` - `votes` | Exclusive Arc | `CASCADE` | Bir oy ya yalnızca bir soruya ya da yalnızca bir cevaba verilir. |
 
 #### 3.2.3. Normalleştirme Aşamaları (UNF → 1NF → 2NF → 3NF)
 
@@ -315,14 +315,14 @@ Tekrarlayan gruplar ayrı tablolara çıkarılır ve her hücre atomik hale geti
 - `QuestionRevisions_1NF(question_id, revision_no, old_title, old_body, editor_id, editor_username)`
 - `Votes_1NF(vote_id, voter_id, question_id, answer_id, vote_value)`
 
-**3) 2NF (İkinci Normal Form — Kısmi Bağımlılıkların Giderilmesi):**
+**3) 2NF (İkinci Normal Form - Kısmi Bağımlılıkların Giderilmesi):**
 Bileşik anahtarlı `QuestionRevisions_1NF(question_id, revision_no)` tablosunda `editor_username` alanı bileşik anahtarın tamamına değil yalnızca `editor_id` üzerinden kullanıcıya bağımlıdır. Benzer şekilde soru tablosundaki kullanıcı ve kategori adları kendi tablolarına taşınır:
 - `users(user_id, role_id, role_code, department_id, department_name, university_id, university_name, city_id, city_name, plate_code, username, full_name, email, password_hash, ...)`
 - `categories(category_id, category_name, slug, description, display_order, is_active)`
 - `questions(question_id, author_id, category_id, scope_type, target_university_id, title, body, ...)`
 - `question_revisions(question_id, revision_no, editor_id, old_title, old_body, edit_reason, edited_at)`
 
-**4) 3NF (Üçüncü Normal Form — Geçişli Bağımlılıkların Giderilmesi):**
+**4) 3NF (Üçüncü Normal Form - Geçişli Bağımlılıkların Giderilmesi):**
 `users` tablosunda anahtar olmayan sütunlar arasında geçişli bağımlılık (transitive dependency) mevcuttur:
 - `user_id → role_id → role_code, role_name`
 - `user_id → department_id → university_id → university_name, email_domain → city_id → city_name, plate_code`
@@ -358,9 +358,9 @@ Ayrıca türetilmiş değerler (`vote_score`, `answer_count`, `trust_level`, `re
 #### 3.3.2. İndeksler, Görünümler, Fonksiyonlar, Tetikleyiciler ve Saklı Yordamlar
 
 **İndeksler (`sql/02_indexes_and_views.sql`):**
-- `uq_answers_one_accepted_per_question`: Kısmi tekil indeks (`WHERE is_accepted = TRUE`) — bir soruda en fazla 1 kabul edilmiş cevap.
-- `uq_votes_user_question`, `uq_votes_user_answer`: Kısmi tekil indeksler — mükerrer oylamayı engeller.
-- `idx_questions_fts_tr`: `GIN (to_tsvector('turkish', title || ' ' || body))` — Türkçe tam metin aramayı hızlandırır.
+- `uq_answers_one_accepted_per_question`: Kısmi tekil indeks (`WHERE is_accepted = TRUE`) - bir soruda en fazla 1 kabul edilmiş cevap.
+- `uq_votes_user_question`, `uq_votes_user_answer`: Kısmi tekil indeksler - mükerrer oylamayı engeller.
+- `idx_questions_fts_tr`: `GIN (to_tsvector('turkish', title || ' ' || body))` - Türkçe tam metin aramayı hızlandırır.
 - `idx_questions_status_scope_created`, `idx_questions_target_uni`, `idx_answers_question_accepted_created`: B-Tree sorgu performans indeksleri.
 
 **Görünümler (`sql/02_indexes_and_views.sql`):**
@@ -546,7 +546,7 @@ classDiagram
 
 ## 5. SONUÇ
 
-UniVerse projesi, BMT-311 Veri Tabanı Yönetim Sistemleri dersi kapsamında belirlenen tüm zorunlu kriterleri eksiksiz karşılayacak şekilde geliştirilmiştir:
+UniVerse projesi, BMT-311 Veri Tabanı Yönetim Sistemleri dersi kapsamında aşağıdaki özelliklerle geliştirilmiştir:
 - **PostgreSQL 16** üzerinde **3NF** kurallarına uygun 10 tabloluk sade ve tutarlı bir şema oluşturulmuş; güçlü varlıkların yanında `question_revisions` zayıf varlığı tasarlanmıştır.
 - **C# ASP.NET Core MVC (.NET 8)** arayüzü üzerinden Soru, Üniversite ve Kategori başta olmak üzere çoklu nesnede Ekleme, Listeleme, Güncelleme ve Silme (CRUD) işlemleri gerçekleştirilmiştir.
 - **3 Tetikleyici (Trigger)**, **2 Saklı Yordam (Stored Procedure)**, **2 Görünüm (View)**, **2 Fonksiyon (Function)** ve **GIN Türkçe Tam Metin Arama** doğrudan web arayüzüne bağlanarak test edilmiştir.
@@ -558,7 +558,7 @@ UniVerse projesi, BMT-311 Veri Tabanı Yönetim Sistemleri dersi kapsamında bel
 
 1. Elmasri, R., & Navathe, S. B. (2016). *Fundamentals of Database Systems* (7th ed.). Pearson Education.
 2. Silberschatz, A., Korth, H. F., & Sudarshan, S. (2020). *Database System Concepts* (7th ed.). McGraw-Hill Education.
-3. PostgreSQL Global Development Group. (2024). *PostgreSQL 16 Documentation — Data Definition, Triggers, Procedures, Full Text Search*. https://www.postgresql.org/docs/16/
+3. PostgreSQL Global Development Group. (2024). *PostgreSQL 16 Documentation - Data Definition, Triggers, Procedures, Full Text Search*. https://www.postgresql.org/docs/16/
 4. Microsoft Learn. (2024). *ASP.NET Core MVC (.NET 8) Documentation*. https://learn.microsoft.com/en-us/aspnet/core/
-5. Npgsql Development Team. (2024). *Npgsql — .NET Data Provider for PostgreSQL*. https://www.npgsql.org/doc/
+5. Npgsql Development Team. (2024). *Npgsql - .NET Data Provider for PostgreSQL*. https://www.npgsql.org/doc/
 6. Bootstrap Team. (2024). *Bootstrap 5.3 Documentation*. https://getbootstrap.com/docs/5.3/

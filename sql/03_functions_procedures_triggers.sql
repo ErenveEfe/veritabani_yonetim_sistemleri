@@ -14,7 +14,7 @@ BEGIN;
 
 -- -----------------------------------------------------------------------------
 -- 1.1. FUNCTION: fn_search_questions
---      Amaç: Web arayüzündeki Gelişmiş Arama ekranını (Rubrik: Arama 5 Puan)
+--      Amaç: Web arayüzündeki Gelişmiş Arama ekranını
 --            Türkçe Tam Metin Arama (GIN Index) ve çoklu filtrelerle besler.
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_search_questions(
@@ -144,7 +144,7 @@ END;
 $$;
 
 -- =============================================================================
--- BÖLÜM 2: TETİKLEYİCİLER (TRIGGERS) — Uygulama Rubriği: Trigger 5 Puan
+-- BÖLÜM 2: TETİKLEYİCİLER (TRIGGERS)
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
@@ -296,7 +296,7 @@ CREATE TRIGGER trg_log_question_revision
     EXECUTE FUNCTION fn_trg_log_question_revision();
 
 -- =============================================================================
--- BÖLÜM 3: SAKLI YORDAMLAR (STORED PROCEDURES) — Uygulama Rubriği: Procedure 5 Puan
+-- BÖLÜM 3: SAKLI YORDAMLAR (STORED PROCEDURES)
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
