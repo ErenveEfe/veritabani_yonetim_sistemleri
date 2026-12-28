@@ -11,6 +11,11 @@ obj/
 .vscode/
 **/appsettings.Development.json
 
+# Rapor dosyalari (yerelde tutulacak, GitHub'a gonderilmeyecek)
+docs/05_proje_rapor_taslagi.md
+docs/UniVerse_Proje_Raporu.docx
+docs/diagrams/
+
 # OS dosyalari
 Thumbs.db
 .DS_Store
