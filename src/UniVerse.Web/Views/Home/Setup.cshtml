@@ -17,14 +17,14 @@
             </div>
 
             <div class="alert @(health.IsReady ? "alert-success" : "alert-warning")">
-                <strong>Durum:</strong> @health.Message (Mevcut Tablo Sayısı: <strong>@health.TableCount / 19</strong>)
+                <strong>Durum:</strong> @health.Message (Mevcut Tablo Sayısı: <strong>@health.TableCount / 10</strong>)
             </div>
 
             <p class="text-secondary small">
                 Eğer yerel PostgreSQL 16 sunucunuz çalışıyorsa (<code>appsettings.json</code> içindeki kullanıcı/şifre bilgileriyle),
                 aşağıdaki buton <code>sql/01_schema_ddl.sql</code>, <code>sql/02_indexes_and_views.sql</code>,
                 <code>sql/03_functions_procedures_triggers.sql</code> ve <code>sql/04_seed_data.sql</code> betiklerini sırasıyla çalıştırarak
-                tüm 3NF tabloları, Trigger'ları, Stored Procedure'leri ve başlangıç verilerini otomatik yükler.
+                tüm tabloları, görünümleri, fonksiyonları ve başlangıç verilerini otomatik yükler.
             </p>
 
             <div class="d-flex flex-wrap gap-2">

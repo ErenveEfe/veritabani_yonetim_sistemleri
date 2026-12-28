@@ -41,14 +41,7 @@
 
             <p class="text-secondary small mb-2">@Model.BodyExcerpt...</p>
 
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div class="d-flex flex-wrap gap-1">
-                    @foreach (var tag in Model.Tags)
-                    {
-                        <a class="uv-tag" asp-controller="Questions" asp-action="Search" asp-route-TagSlug="@tag">#@tag</a>
-                    }
-                </div>
-
+            <div class="d-flex flex-wrap justify-content-end align-items-center gap-2">
                 <div class="small text-muted d-flex align-items-center gap-2">
                     @if (Model.AuthorId > 0)
                     {

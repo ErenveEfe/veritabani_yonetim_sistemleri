@@ -13,7 +13,7 @@ public class LookupRepository
     {
         var list = new List<CityItem>();
         await using var conn = await _db.OpenConnectionAsync();
-        const string sql = "SELECT city_id, plate_code, city_name, region_name FROM cities ORDER BY city_name;";
+        const string sql = "SELECT city_id, plate_code, city_name FROM cities ORDER BY city_name;";
         await using var cmd = new NpgsqlCommand(sql, conn);
         await using var reader = await cmd.ExecuteReaderAsync();
         while (await reader.ReadAsync())
@@ -21,8 +21,7 @@ public class LookupRepository
             list.Add(new CityItem(
                 reader.GetInt16(0),
                 reader.GetInt16(1),
-                reader.GetString(2),
-                reader.GetString(3)));
+                reader.GetString(2)));
         }
         return list;
     }
@@ -33,7 +32,7 @@ public class LookupRepository
         await using var conn = await _db.OpenConnectionAsync();
         const string sql = @"
             SELECT u.university_id, u.city_id, c.city_name, u.university_name,
-                   u.university_type, u.email_domain, u.founded_year, u.is_active
+                   u.university_type, u.email_domain, u.is_active
             FROM universities u
             JOIN cities c ON c.city_id = u.city_id
             ORDER BY u.university_name;";
@@ -48,8 +47,7 @@ public class LookupRepository
                 reader.GetString(3),
                 reader.GetString(4),
                 reader.GetString(5),
-                reader.IsDBNull(6) ? null : reader.GetInt16(6),
-                reader.GetBoolean(7)));
+                reader.GetBoolean(6)));
         }
         return list;
     }
@@ -88,10 +86,8 @@ public class LookupRepository
         var list = new List<CategoryItem>();
         await using var conn = await _db.OpenConnectionAsync();
         const string sql = @"
-            SELECT c.category_id, c.parent_category_id, pc.category_name,
-                   c.category_name, c.slug, c.icon_name, c.description, c.display_order
+            SELECT c.category_id, c.category_name, c.slug, c.description, c.display_order
             FROM categories c
-            LEFT JOIN categories pc ON pc.category_id = c.parent_category_id
             WHERE c.is_active = TRUE
             ORDER BY c.display_order, c.category_name;";
         await using var cmd = new NpgsqlCommand(sql, conn);
@@ -100,37 +96,10 @@ public class LookupRepository
         {
             list.Add(new CategoryItem(
                 reader.GetInt16(0),
-                reader.IsDBNull(1) ? null : reader.GetInt16(1),
-                reader.IsDBNull(2) ? null : reader.GetString(2),
-                reader.GetString(3),
-                reader.GetString(4),
-                reader.IsDBNull(5) ? null : reader.GetString(5),
-                reader.IsDBNull(6) ? null : reader.GetString(6),
-                reader.GetInt16(7)));
-        }
-        return list;
-    }
-
-    public async Task<List<BadgeItem>> GetAllBadgesAsync()
-    {
-        var list = new List<BadgeItem>();
-        await using var conn = await _db.OpenConnectionAsync();
-        const string sql = @"
-            SELECT badge_id, badge_code, badge_name, badge_tier, min_reputation, description
-            FROM badges
-            ORDER BY min_reputation ASC;";
-        await using var cmd = new NpgsqlCommand(sql, conn);
-        await using var reader = await cmd.ExecuteReaderAsync();
-        while (await reader.ReadAsync())
-        {
-            list.Add(new BadgeItem(
-                reader.GetInt16(0),
                 reader.GetString(1),
                 reader.GetString(2),
-                reader.GetString(3),
-                reader.GetInt32(4),
-                reader.GetString(5),
-                null));
+                reader.IsDBNull(3) ? null : reader.GetString(3),
+                reader.GetInt16(4)));
         }
         return list;
     }
@@ -139,18 +108,17 @@ public class LookupRepository
     // ADMIN CRUD: Üniversite, Bölüm ve Kategori Ekleme / Güncelleme / Silme
     // -------------------------------------------------------------------------
 
-    public async Task AddUniversityAsync(short cityId, string name, string type, string emailDomain, short? foundedYear)
+    public async Task AddUniversityAsync(short cityId, string name, string type, string emailDomain)
     {
         await using var conn = await _db.OpenConnectionAsync();
         const string sql = @"
-            INSERT INTO universities (city_id, university_name, university_type, email_domain, founded_year)
-            VALUES (@cityId, @name, @type, @domain, @year);";
+            INSERT INTO universities (city_id, university_name, university_type, email_domain)
+            VALUES (@cityId, @name, @type, @domain);";
         await using var cmd = new NpgsqlCommand(sql, conn);
         cmd.Parameters.AddWithValue("cityId", cityId);
         cmd.Parameters.AddWithValue("name", name.Trim());
         cmd.Parameters.AddWithValue("type", type);
         cmd.Parameters.AddWithValue("domain", emailDomain.Trim().ToLowerInvariant());
-        cmd.Parameters.AddWithValue("year", (object?)foundedYear ?? DBNull.Value);
         await cmd.ExecuteNonQueryAsync();
     }
 
@@ -199,14 +167,13 @@ public class LookupRepository
         await cmd.ExecuteNonQueryAsync();
     }
 
-    public async Task AddCategoryAsync(short? parentId, string name, string slug, string? description, short displayOrder)
+    public async Task AddCategoryAsync(string name, string slug, string? description, short displayOrder)
     {
         await using var conn = await _db.OpenConnectionAsync();
         const string sql = @"
-            INSERT INTO categories (parent_category_id, category_name, slug, icon_name, description, display_order)
-            VALUES (@pId, @name, @slug, 'bi-tag', @desc, @ord);";
+            INSERT INTO categories (category_name, slug, description, display_order)
+            VALUES (@name, @slug, @desc, @ord);";
         await using var cmd = new NpgsqlCommand(sql, conn);
-        cmd.Parameters.AddWithValue("pId", (object?)parentId ?? DBNull.Value);
         cmd.Parameters.AddWithValue("name", name.Trim());
         cmd.Parameters.AddWithValue("slug", slug.Trim().ToLowerInvariant());
         cmd.Parameters.AddWithValue("desc", (object?)description?.Trim() ?? DBNull.Value);

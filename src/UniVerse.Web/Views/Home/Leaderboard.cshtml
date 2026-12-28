@@ -6,7 +6,7 @@
 <div class="uv-hero p-4 mb-4">
     <h3 class="fw-bold mb-1"><i class="bi bi-trophy-fill text-warning me-2"></i>Üniversite Yardımlaşma Liderlik Tablosu</h3>
     <p class="text-secondary mb-0 small">
-        Bu ekran doğrudan PostgreSQL <code>vw_university_help_leaderboard</code> görünümü (<code>VIEW</code>) üzerinden üniversitelerin aktif öğrenci, soru çözüm oranı ve toplam itibar puanlarını raporlar.
+        Üniversitelerin aktif öğrenci sayısı, soru çözüm oranı ve toplam itibar puanlarına göre sıralaması.
     </p>
 </div>
 
@@ -38,7 +38,7 @@
                         <td>@item.CityName</td>
                         <td>
                             <span class="badge @(item.UniversityType == "DEVLET" ? "bg-primary-subtle text-primary" : "bg-info-subtle text-info-emphasis")">
-                                @item.UniversityType
+                                @DisplayLabels.UniversityType(item.UniversityType)
                             </span>
                         </td>
                         <td class="text-center">@item.TotalStudents</td>

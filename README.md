@@ -1,63 +1,91 @@
-# UniVerse — Üniversite Öğrencileri Soru-Cevap ve Yardımlaşma Platformu
+# UniVerse - Üniversite Öğrencileri Soru-Cevap ve Yardımlaşma Platformu
 
-**BMT-311 Veri Tabanı Yönetim Sistemleri (Şube 2)** dönem projesi kapsamında geliştirilen **UniVerse**; üniversite öğrencilerinin **Genel**, **Şehir**, **Üniversite** veya **Bölüm** kapsamında akademik, barınma, ulaşım, burs/staj ve sosyal yaşam konularında soru sorup topluluk desteğiyle çözüm üretebildiği web tabanlı bir platformdur.
+**BMT-311 Veri Tabanı Yönetim Sistemleri (Şube 2)** dönem projesi kapsamında geliştirilen UniVerse, üniversite öğrencilerinin akademik dersler, barınma, ulaşım, burs/staj ve sosyal yaşam konularında soru sorup cevaplaşabildiği bir web uygulamasıdır. Sorular tüm üniversitelere açık (genel) ya da belirli bir üniversiteye yönelik olarak paylaşılabilir.
 
----
+## Ekran Görüntüleri
 
-## Teknoloji Yığını
+### Soru Akışı
+![Soru Akışı](docs/screenshots/soru-akisi.png)
 
-- **Veri Tabanı Yönetim Sistemi:** PostgreSQL 16+ (`PL/pgSQL`)
-- **Uygulama Dili ve Çatısı:** C# — ASP.NET Core MVC (`.NET 8`) & `Npgsql`
-- **Veri Tabanı Mimarisi:** 19 Tablo (3NF), `1:1` / `1:N` / Öz-İlişkili `1:N` / `M:N` ilişkiler, 2 Zayıf Varlık, 11 İndeks (`GIN` Türkçe Tam Metin Arama + Kısmi Tekil İndeksler), 3 Görünüm (`VIEW`), 2 Fonksiyon (`FUNCTION`), 3 Saklı Yordam (`PROCEDURE`), 4 Tetikleyici (`TRIGGER`).
+### Soru Detayı ve Cevaplar
+![Soru Detayı](docs/screenshots/soru-detay.png)
 
----
+### Gelişmiş Arama
+![Gelişmiş Arama](docs/screenshots/gelismis-arama.png)
 
-## Klasör Yapısı
+### Üniversite Sıralaması
+![Üniversite Sıralaması](docs/screenshots/universite-siralamasi.png)
+
+### Sistem Yönetim Paneli
+![Sistem Yönetim Paneli](docs/screenshots/yonetim-paneli.png)
+
+## Özellikler
+
+- **Üç Kullanıcı Rolü:** Öğrenci (`STUDENT`), Moderatör (`MODERATOR`) ve Yönetici (`ADMIN`) yetkilendirmesi.
+- **Kapsam ve Kategori Filtreleme:** Genel veya üniversite bazlı soru paylaşımı ve kategoriye göre listeleme.
+- **Oylama, İtibar ve Çözüm Seçimi:** Soru ve cevaplara oy verme, en iyi cevabı işaretleme, otomatik itibar puanı hesaplama ve soru düzenleme geçmişi.
+- **Türkçe Tam Metin Arama:** PostgreSQL `GIN` indeksi ile başlık, içerik, kategori, üniversite ve çözüm durumuna göre arama.
+- **Üniversite Sıralaması:** Üniversite bazlı aktif öğrenci sayısı, çözüm oranı ve toplam itibar tablosu.
+- **Yönetim Paneli:** Üniversite, bölüm, kategori ve kullanıcı rol/hesap durumu yönetimi.
+
+## Kullanılan Teknolojiler
+
+- **Veri Tabanı:** PostgreSQL 16+ (`PL/pgSQL`)
+- **Backend ve Arayüz:** C#, ASP.NET Core MVC (`.NET 8`), `Npgsql`, Bootstrap 5
+- **Veri Tabanı Yapısı:** 10 tablo (3NF, 1 zayıf varlık: `question_revisions`), 7 indeks (`GIN` Türkçe tam metin arama, kısmi tekil ve B-Tree indeksler), 2 görünüm (`VIEW`), 2 fonksiyon (`FUNCTION`), 2 saklı yordam (`PROCEDURE`) ve 3 tetikleyici (`TRIGGER`).
+
+## Proje Yapısı
 
 ```text
-├── UniVerse.sln                                  # .NET Çözüm Dosyası
-├── src/
-│   └── UniVerse.Web/                             # C# ASP.NET Core MVC + Npgsql Web Uygulaması
-│       ├── Controllers/                          # 6 MVC Controller (Account, Questions, Profile, Moderation, Admin, Home)
-│       ├── Data/                                 # Npgsql Veri Erişim Katmanı (View, Function, Procedure, ACID Tx)
-│       ├── Models/                               # Domain DTO ve Form Doğrulama ViewModelleri
-│       ├── Services/                             # BCrypt Şifre Politikası ve Rol/Claim Yardımcıları
-│       └── Views/                                # Bootstrap 5 + Razor Arayüz Ekranları
+├── UniVerse.sln
 ├── docs/
-│   ├── 01_kural_ve_kapsam_analizi.md             # Duyuru kısıtları ve rubrik tam puan analizi
-│   ├── 02_is_kurallari.md                        # 45 maddelik resmi iş kuralları (BR-01 .. BR-45)
-│   ├── 03_veritabani_tasarimi_ve_normalizasyon.md # Kavramsal ER, Veri Sözlüğü, Zayıf Varlıklar ve UNF->3NF
-│   ├── 04_ileri_duzey_vtys_bilesenleri.md        # Procedure, Trigger, Function, View, Index ve ACID senaryoları
-│   └── 05_proje_rapor_taslagi.md                 # Puanlama rubriğine birebir uyumlu dönem raporu şablonu
-└── sql/
-    ├── 01_schema_ddl.sql                         # 19 tablo ve bütünlük kısıtları (PK, FK, UNIQUE, CHECK)
-    ├── 02_indexes_and_views.sql                  # GIN/Partial/B-Tree indeksler ve 3 arayüz/rapor görünümü
-    ├── 03_functions_procedures_triggers.sql      # PL/pgSQL fonksiyonlar, saklı yordamlar ve tetikleyiciler
-    └── 04_seed_data.sql                          # Zengin başlangıç verileri ve IDENTITY sekans senkronizasyonu
+│   ├── PROJE_RAPORU.md                        # Dönem projesi raporu, ER ve UML diyagramları
+│   └── screenshots/                           # Uygulama ekran görüntüleri
+├── sql/
+│   ├── 01_schema_ddl.sql                      # 10 tablo ve bütünlük kısıtları
+│   ├── 02_indexes_and_views.sql               # İndeksler ve görünümler
+│   ├── 03_functions_procedures_triggers.sql   # Fonksiyonlar, saklı yordamlar ve tetikleyiciler
+│   └── 04_seed_data.sql                       # Başlangıç verileri ve sekans senkronizasyonu
+└── src/
+    └── UniVerse.Web/
+        ├── Controllers/                       # Account, Admin, Home, Profile, Questions
+        ├── Data/                              # Npgsql veri erişim katmanı
+        ├── Models/                            # Domain ve görünüm modelleri
+        ├── Services/                          # BCrypt şifre politikası ve rol yardımcıları
+        └── Views/                             # Razor arayüz ekranları
 ```
 
----
+## Kurulum ve Çalıştırma
 
-## Web Uygulamasını Çalıştırma (C# ASP.NET Core MVC)
+### 1. Uygulama Üzerinden Kurulum
 
-1. `src/UniVerse.Web/appsettings.json` dosyasındaki `UniVerseDb` bağlantı cümlesinde PostgreSQL kullanıcı adı ve parolanızı kontrol edin.
-2. Uygulamayı başlatın:
+1. `src/UniVerse.Web/appsettings.json` dosyasındaki `UniVerseDb` bağlantı cümlesinde PostgreSQL kullanıcı adı ve şifrenizi kendi ortamınıza göre düzenleyin.
+2. Projeyi çalıştırın:
 
-```powershell
+```bash
 dotnet run --project src/UniVerse.Web
 ```
 
-3. Tarayıcıda `http://localhost:5180` adresini açın. Veritabanı henüz kurulmamışsa otomatik açılan **Kurulum Panelinden** tek tıkla tüm `01`–`04` SQL betiklerini ve demo hesaplarını yükleyebilirsiniz (Demo Şifresi: `UniVerse2026!`).
+3. Tarayıcıda `http://localhost:5180` adresini açın. Veritabanı henüz oluşturulmadıysa açılan kurulum ekranından tek tıkla şemayı ve örnek verileri yükleyebilirsiniz.
 
----
+### 2. Manuel Veritabanı Kurulumu (PostgreSQL 16+)
 
-## Veri Tabanı Manuel Kurulum Sırası (PostgreSQL 16+)
+Boş bir `universe_db` veritabanı oluşturduktan sonra SQL dosyalarını sırayla çalıştırabilirsiniz:
 
-Boş bir PostgreSQL veri tabanı (ör. `universe_db`) oluşturduktan sonra betikleri aşağıdaki sırayla çalıştırın:
-
-```powershell
+```bash
 psql -U postgres -d universe_db -f sql/01_schema_ddl.sql
 psql -U postgres -d universe_db -f sql/02_indexes_and_views.sql
 psql -U postgres -d universe_db -f sql/03_functions_procedures_triggers.sql
 psql -U postgres -d universe_db -f sql/04_seed_data.sql
 ```
+
+### Örnek Giriş Hesapları
+
+Tüm örnek hesapların varsayılan şifresi `UniVerse2026!` şeklindedir:
+
+| Kullanıcı Adı | Rol |
+| :--- | :--- |
+| `universe_admin` | Sistem Yöneticisi (`ADMIN`) |
+| `mehmet_mod` | Kampüs Moderatörü (`MODERATOR`) |
+| `ali_yazilim` | Öğrenci (`STUDENT`) |
+| `elif_odtu` | Öğrenci (`STUDENT`) |

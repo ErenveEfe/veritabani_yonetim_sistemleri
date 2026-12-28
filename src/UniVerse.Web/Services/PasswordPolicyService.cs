@@ -6,7 +6,6 @@ namespace UniVerse.Web.Services;
 public class PasswordPolicyService
 {
     /// <summary>
-    /// Rubrik: "Kullanıcı Paneli ve Şifre Kontrolü (5p)"
     /// En az 8 karakter, 1 büyük harf, 1 küçük harf ve 1 rakam zorunluluğunu denetler.
     /// </summary>
     public (bool IsValid, string? ErrorMessage) ValidatePasswordComplexity(string password)
@@ -85,4 +84,40 @@ public static class ClaimsPrincipalExtensions
 
         return new ClaimsPrincipal(new ClaimsIdentity(claims, authScheme));
     }
+}
+
+public static class DisplayLabels
+{
+    public static string TrustLevel(string? code) => code switch
+    {
+        "KAMPUS_ELCISI"       => "Kampüs Elçisi",
+        "GUVENILIR_REHBER"    => "Güvenilir Rehber",
+        "DOGRULANMIS_OGRENCI" => "Doğrulanmış Öğrenci",
+        "YENI_UYE"            => "Yeni Üye",
+        "KISITLI_HESAP"       => "Kısıtlı Hesap",
+        _                     => code ?? string.Empty
+    };
+
+    public static string UniversityType(string? code) => code switch
+    {
+        "DEVLET" => "Devlet",
+        "VAKIF"  => "Vakıf",
+        _        => code ?? string.Empty
+    };
+
+    public static string DegreeLevel(string? code) => code switch
+    {
+        "ON_LISANS"  => "Ön Lisans",
+        "LISANS"     => "Lisans",
+        "LISANSUSTU" => "Lisansüstü",
+        _            => code ?? string.Empty
+    };
+
+    public static string Role(string? code) => code switch
+    {
+        "ADMIN"     => "Yönetici",
+        "MODERATOR" => "Moderatör",
+        "STUDENT"   => "Öğrenci",
+        _           => code ?? string.Empty
+    };
 }

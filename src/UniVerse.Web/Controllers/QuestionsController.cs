@@ -31,9 +31,7 @@ public class QuestionsController : Controller
 
         var feed = await _questions.GetFeedAsync(
             tab,
-            User.GetCityId(),
             User.GetUniversityId(),
-            User.GetDepartmentId(),
             categoryId);
 
         ViewBag.ActiveTab = tab;
@@ -43,7 +41,7 @@ public class QuestionsController : Controller
     }
 
     /// <summary>
-    /// Rubrik: Arama (5 Puan) — fn_search_questions (GIN Türkçe Tam Metin Arama + Çoklu Filtre)
+    /// Türkçe tam metin arama ve çoklu filtreleme.
     /// </summary>
     [HttpGet]
     public async Task<IActionResult> Search([FromQuery] QuestionSearchFilter filter)
@@ -52,9 +50,7 @@ public class QuestionsController : Controller
         if (!health.IsReady) return RedirectToAction("Setup", "Home");
 
         ViewBag.Filter = filter;
-        ViewBag.Cities = await _lookups.GetCitiesAsync();
         ViewBag.Universities = await _lookups.GetUniversitiesAsync();
-        ViewBag.Departments = await _lookups.GetDepartmentsAsync();
         ViewBag.Categories = await _lookups.GetCategoriesAsync();
 
         var results = await _questions.SearchQuestionsAsync(filter);
@@ -78,9 +74,7 @@ public class QuestionsController : Controller
         await PopulateScopeLookupsAsync();
         return View(new CreateQuestionViewModel
         {
-            TargetCityId = User.GetCityId(),
-            TargetUniversityId = User.GetUniversityId(),
-            TargetDepartmentId = User.GetDepartmentId()
+            TargetUniversityId = User.GetUniversityId()
         });
     }
 
@@ -89,12 +83,8 @@ public class QuestionsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateQuestionViewModel model)
     {
-        if (model.ScopeType == "CITY" && !model.TargetCityId.HasValue)
-            ModelState.AddModelError(nameof(model.TargetCityId), "Şehir kapsamı için bir şehir seçmelisiniz.");
         if (model.ScopeType == "UNIVERSITY" && !model.TargetUniversityId.HasValue)
             ModelState.AddModelError(nameof(model.TargetUniversityId), "Üniversite kapsamı için bir üniversite seçmelisiniz.");
-        if (model.ScopeType == "DEPARTMENT" && !model.TargetDepartmentId.HasValue)
-            ModelState.AddModelError(nameof(model.TargetDepartmentId), "Bölüm kapsamı için bir bölüm seçmelisiniz.");
 
         if (!ModelState.IsValid)
         {
@@ -104,13 +94,13 @@ public class QuestionsController : Controller
 
         try
         {
-            var newId = await _questions.CreateWithTagsAsync(User.GetUserId()!.Value, model);
-            TempData["Success"] = "Sorunuz 'sp_create_question_with_tags' saklı yordamı ile etiketleriyle birlikte yayınlandı!";
+            var newId = await _questions.CreateQuestionAsync(User.GetUserId()!.Value, model);
+            TempData["Success"] = "Sorunuz başarıyla yayınlandı.";
             return RedirectToAction(nameof(Details), new { id = newId });
         }
         catch (PostgresException ex)
         {
-            ModelState.AddModelError(string.Empty, $"Veritabanı kural uyarısı: {ex.MessageText}");
+            ModelState.AddModelError(string.Empty, ex.MessageText);
             await PopulateScopeLookupsAsync();
             return View(model);
         }
@@ -153,7 +143,7 @@ public class QuestionsController : Controller
                 model, User.GetUserId()!.Value, User.IsModeratorOrAdmin());
             if (!updated) return RedirectToAction("AccessDenied", "Account");
 
-            TempData["Success"] = "Soru güncellendi! Önceki sürüm 'trg_log_question_revision' Trigger'ı tarafından Zayıf Varlık (question_revisions) tablosuna otomatik arşivlendi.";
+            TempData["Success"] = "Soru güncellendi, önceki sürüm düzenleme geçmişine kaydedildi.";
             return RedirectToAction(nameof(Details), new { id = model.QuestionId });
         }
         catch (PostgresException ex)
@@ -171,7 +161,7 @@ public class QuestionsController : Controller
     {
         var ok = await _questions.DeleteQuestionAsync(id, User.GetUserId()!.Value, User.IsModeratorOrAdmin());
         TempData[ok ? "Success" : "Error"] = ok
-            ? "Soru ve bağlı zayıf varlık/cevap kayıtları (ON DELETE CASCADE) silindi."
+            ? "Soru ve bağlı cevaplar silindi."
             : "Bu soruyu silme yetkiniz bulunmuyor.";
         return RedirectToAction(nameof(Index));
     }
@@ -179,7 +169,7 @@ public class QuestionsController : Controller
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddAnswer(long questionId, string body, long? parentAnswerId)
+    public async Task<IActionResult> AddAnswer(long questionId, string body)
     {
         if (string.IsNullOrWhiteSpace(body) || body.Trim().Length < 5)
         {
@@ -189,7 +179,7 @@ public class QuestionsController : Controller
 
         try
         {
-            await _questions.AddAnswerAsync(questionId, User.GetUserId()!.Value, body, parentAnswerId);
+            await _questions.AddAnswerAsync(questionId, User.GetUserId()!.Value, body);
             TempData["Success"] = "Yanıtınız başarıyla eklendi.";
         }
         catch (PostgresException ex)
@@ -217,11 +207,11 @@ public class QuestionsController : Controller
         try
         {
             await _questions.AcceptBestAnswerAsync(questionId, answerId, User.GetUserId()!.Value);
-            TempData["Success"] = "En İyi Cevap 'sp_accept_best_answer' saklı yordamı ile seçildi; itibar puanları ve hak edilen rozetler otomatik işlendi!";
+            TempData["Success"] = "En iyi cevap seçildi ve itibar puanları güncellendi.";
         }
         catch (PostgresException ex)
         {
-            TempData["Error"] = $"Prosedür Kuralı: {ex.MessageText}";
+            TempData["Error"] = ex.MessageText;
         }
         return RedirectToAction(nameof(Details), new { id = questionId });
     }
@@ -234,30 +224,18 @@ public class QuestionsController : Controller
         try
         {
             await _questions.CastOrToggleVoteAsync(User.GetUserId()!.Value, questionId, answerId, voteValue);
-            TempData["Success"] = "Oyunuz kaydedildi (İtibar ve Rozet Trigger'ları çalıştırıldı).";
+            TempData["Success"] = "Oyunuz kaydedildi.";
         }
         catch (PostgresException ex)
         {
-            TempData["Error"] = $"Trigger Engeli ({ex.SqlState}): {ex.MessageText}";
+            TempData["Error"] = ex.MessageText;
         }
         return RedirectToAction(nameof(Details), new { id = returnQuestionId });
-    }
-
-    [Authorize]
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ToggleBookmark(long questionId)
-    {
-        var added = await _questions.ToggleBookmarkAsync(User.GetUserId()!.Value, questionId);
-        TempData["Success"] = added ? "Soru favorilerinize eklendi." : "Soru favorilerinizden çıkarıldı.";
-        return RedirectToAction(nameof(Details), new { id = questionId });
     }
 
     private async Task PopulateScopeLookupsAsync()
     {
         ViewBag.Categories = await _lookups.GetCategoriesAsync();
-        ViewBag.Cities = await _lookups.GetCitiesAsync();
         ViewBag.Universities = await _lookups.GetUniversitiesAsync();
-        ViewBag.Departments = await _lookups.GetDepartmentsAsync();
     }
 }

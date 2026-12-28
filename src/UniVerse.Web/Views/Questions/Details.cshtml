@@ -3,12 +3,11 @@
     ViewData["Title"] = Model.Title;
     var currentUserId = User.GetUserId();
     var canManageQuestion = currentUserId == Model.AuthorId || User.IsModeratorOrAdmin();
-    var rootAnswers = Model.Answers.Where(a => a.ParentAnswerId == null).ToList();
 }
 
 <div class="uv-card p-4 mb-4">
     <div class="d-flex gap-3">
-        <!-- Sol Oy ve Favori Sütunu -->
+        <!-- Sol Oy Sütunu -->
         <div class="d-flex flex-column align-items-center gap-2">
             <form asp-action="Vote" method="post">
                 @Html.AntiForgeryToken()
@@ -31,17 +30,6 @@
                     <i class="bi bi-caret-down-fill"></i>
                 </button>
             </form>
-
-            @if (User.Identity?.IsAuthenticated == true)
-            {
-                <form asp-action="ToggleBookmark" method="post" class="mt-2">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="questionId" value="@Model.QuestionId" />
-                    <button type="submit" class="btn btn-sm @(Model.IsBookmarked ? "btn-warning" : "btn-outline-secondary")" title="Favorilere Ekle / Çıkar (M:N)">
-                        <i class="bi @(Model.IsBookmarked ? "bi-bookmark-fill" : "bi-bookmark")"></i>
-                    </button>
-                </form>
-            }
         </div>
 
         <!-- Sağ İçerik Alanı -->
@@ -62,13 +50,6 @@
 
             <div class="mb-3" style="white-space: pre-line;">@Model.Body</div>
 
-            <div class="d-flex flex-wrap gap-1 mb-3">
-                @foreach (var t in Model.Tags)
-                {
-                    <a class="uv-tag" asp-action="Search" asp-route-TagSlug="@t">#@t</a>
-                }
-            </div>
-
             <div class="d-flex flex-wrap justify-content-between align-items-center border-top pt-3 gap-2">
                 <div class="d-flex flex-wrap gap-2">
                     @if (canManageQuestion)
@@ -84,13 +65,6 @@
                             </button>
                         </form>
                     }
-                    @if (User.Identity?.IsAuthenticated == true && currentUserId != Model.AuthorId)
-                    {
-                        <button type="button" class="btn btn-sm btn-outline-secondary"
-                                onclick="openReportModal(@Model.QuestionId, null, 'Soru #@Model.QuestionId')">
-                            <i class="bi bi-flag me-1"></i>Şikayet Et
-                        </button>
-                    }
                 </div>
 
                 <div class="bg-light rounded p-2 px-3 small">
@@ -102,15 +76,14 @@
                         {
                             <i class="bi bi-patch-check-fill text-primary" title=".edu.tr Doğrulandı"></i>
                         }
-                        <span class="badge bg-indigo-subtle text-primary border ms-1">@Model.AuthorTrustLevel</span>
+                        <span class="badge bg-indigo-subtle text-primary border ms-1">@DisplayLabels.TrustLevel(Model.AuthorTrustLevel)</span>
                     </div>
-                    <div class="text-muted">@Model.AuthorUniversity — @Model.AuthorDepartment</div>
+                    <div class="text-muted">@Model.AuthorUniversity - @Model.AuthorDepartment</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Zayıf Varlık #1 Gösterimi: question_revisions -->
     @if (Model.Revisions.Any())
     {
         <div class="accordion mt-3" id="revAcc">
@@ -118,7 +91,7 @@
                 <h2 class="accordion-header">
                     <button class="accordion-button collapsed py-2 small fw-semibold bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#revBody">
                         <i class="bi bi-clock-history me-2 text-primary"></i>
-                        Soru Düzenleme Geçmişi — Zayıf Varlık (question_revisions: @Model.Revisions.Count sürüm)
+                        Soru Düzenleme Geçmişi (@Model.Revisions.Count sürüm)
                     </button>
                 </h2>
                 <div id="revBody" class="accordion-collapse collapse" data-bs-parent="#revAcc">
@@ -126,7 +99,7 @@
                         @foreach (var rev in Model.Revisions)
                         {
                             <div class="border-bottom pb-2 mb-2">
-                                <div class="fw-bold">Revizyon #@rev.RevisionNo — @@@rev.EditorUsername (@rev.EditedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm"))</div>
+                                <div class="fw-bold">Revizyon #@rev.RevisionNo - @@@rev.EditorUsername (@rev.EditedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm"))</div>
                                 <div class="text-muted">Eski Başlık: @rev.OldTitle</div>
                                 <div class="text-secondary">@rev.OldBody</div>
                             </div>
@@ -141,9 +114,8 @@
 <!-- CEVAPLAR LİSTESİ -->
 <h5 class="fw-bold mb-3"><i class="bi bi-chat-left-text me-2 text-primary"></i>@Model.Answers.Count Cevap</h5>
 
-@foreach (var ans in rootAnswers)
+@foreach (var ans in Model.Answers)
 {
-    var childReplies = Model.Answers.Where(x => x.ParentAnswerId == ans.AnswerId).ToList();
     <div class="uv-card p-3 mb-3 @(ans.IsAccepted ? "uv-accepted-answer" : "")">
         <div class="d-flex gap-3">
             <div class="d-flex flex-column align-items-center gap-1">
@@ -198,13 +170,6 @@
 
                 <div class="d-flex flex-wrap justify-content-between align-items-center small text-muted border-top pt-2 mt-2">
                     <div class="d-flex gap-2">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none"
-                                    onclick="document.getElementById('replyBox-@ans.AnswerId').classList.toggle('d-none')">
-                                Alt Yanıt Yaz
-                            </button>
-                        }
                         @if (currentUserId == ans.AuthorId || User.IsModeratorOrAdmin())
                         {
                             <form asp-action="DeleteAnswer" method="post" class="d-inline">
@@ -213,13 +178,6 @@
                                 <input type="hidden" name="questionId" value="@Model.QuestionId" />
                                 <button type="submit" class="btn btn-link btn-sm p-0 text-danger text-decoration-none">Sil</button>
                             </form>
-                        }
-                        @if (User.Identity?.IsAuthenticated == true && currentUserId != ans.AuthorId)
-                        {
-                            <button type="button" class="btn btn-link btn-sm p-0 text-secondary text-decoration-none"
-                                    onclick="openReportModal(null, @ans.AnswerId, 'Cevap #@ans.AnswerId')">
-                                Şikayet Et
-                            </button>
                         }
                     </div>
 
@@ -232,33 +190,6 @@
                         <span>(@ans.AuthorUniversity) • @ans.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
                     </div>
                 </div>
-
-                <!-- Öz-İlişkili (Unary 1:N) Alt Yanıtlar -->
-                @if (childReplies.Any())
-                {
-                    <div class="ms-4 mt-3 border-start border-3 ps-3">
-                        @foreach (var sub in childReplies)
-                        {
-                            <div class="bg-light rounded p-2 mb-2 small">
-                                <div>@sub.Body</div>
-                                <div class="text-muted mt-1">
-                                    — <strong>@@@sub.AuthorUsername</strong> (@sub.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm"))
-                                </div>
-                            </div>
-                        }
-                    </div>
-                }
-
-                <!-- Alt Yanıt Formu -->
-                <form id="replyBox-@ans.AnswerId" asp-action="AddAnswer" method="post" class="mt-2 d-none">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="questionId" value="@Model.QuestionId" />
-                    <input type="hidden" name="parentAnswerId" value="@ans.AnswerId" />
-                    <div class="input-group input-group-sm">
-                        <input type="text" name="body" class="form-control" placeholder="Bu cevaba alt yanıt ekleyin..." required />
-                        <button class="btn btn-primary" type="submit">Gönder</button>
-                    </div>
-                </form>
             </div>
         </div>
     </div>
@@ -284,51 +215,4 @@ else
     <div class="alert alert-info mt-4">
         Bu soruya cevap yazmak veya oy kullanmak için <a asp-controller="Account" asp-action="Login" class="fw-bold">giriş yapın</a>.
     </div>
-}
-
-<!-- ŞİKAYET MODAL -->
-<div class="modal fade" id="reportModal" tabindex="-1">
-    <div class="modal-dialog">
-        <form class="modal-content" asp-controller="Moderation" asp-action="CreateReport" method="post">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="returnQuestionId" value="@Model.QuestionId" />
-            <input type="hidden" name="targetQuestionId" id="repQuestionId" />
-            <input type="hidden" name="targetAnswerId" id="repAnswerId" />
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold">Uygunsuz İçerik Bildir (<span id="repLabel"></span>)</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <div class="mb-3">
-                    <label class="form-label small fw-semibold">Şikayet Nedeni</label>
-                    <select name="reasonCategory" class="form-select">
-                        <option value="SPAM">Spam / Reklam</option>
-                        <option value="HAKARET">Hakaret / Zorbalık</option>
-                        <option value="YANLIS_BILGI">Yanıltıcı / Yanlış Bilgi</option>
-                        <option value="KONU_DISI">Konu Dışı İçerik</option>
-                        <option value="DIGER">Diğer</option>
-                    </select>
-                </div>
-                <div class="mb-2">
-                    <label class="form-label small fw-semibold">Açıklama</label>
-                    <textarea name="description" rows="3" class="form-control" required placeholder="Kural ihlalini kısaca açıklayın..."></textarea>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">İptal</button>
-                <button type="submit" class="btn btn-danger">Şikayeti Gönder</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-@section Scripts {
-    <script>
-        function openReportModal(qId, aId, label) {
-            document.getElementById('repQuestionId').value = qId || '';
-            document.getElementById('repAnswerId').value = aId || '';
-            document.getElementById('repLabel').textContent = label;
-            new bootstrap.Modal(document.getElementById('reportModal')).show();
-        }
-    </script>
 }

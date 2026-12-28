@@ -1,12 +1,12 @@
 @model AdminDashboardViewModel
 @{
-    ViewData["Title"] = "Sistem Yönetim Paneli (CRUD)";
+    ViewData["Title"] = "Yönetim Paneli";
 }
 
 <div class="uv-hero p-4 mb-4">
-    <h4 class="fw-bold mb-1"><i class="bi bi-sliders text-primary me-2"></i>Sistem Yönetimi ve Çoklu Nesne CRUD Paneli</h4>
+    <h4 class="fw-bold mb-1"><i class="bi bi-sliders text-primary me-2"></i>Sistem Yönetim Paneli</h4>
     <p class="text-secondary small mb-0">
-        Yalnızca <code>ADMIN</code> rolüne açıktır. Üniversiteler, Akademik Bölümler, Kategoriler ve Kullanıcı Rol/Durumları üzerinde Ekleme, Listeleme, Güncelleme ve Silme (<code>ON DELETE RESTRICT</code> korumalı) işlemlerini gerçekleştirir.
+        Üniversiteler, akademik bölümler, kategoriler ve kullanıcı yetkilerini bu panelden yönetebilirsiniz.
     </p>
 </div>
 
@@ -37,8 +37,8 @@
                 </div>
                 <div class="col-md-2">
                     <select name="universityType" class="form-select form-select-sm">
-                        <option value="DEVLET">DEVLET</option>
-                        <option value="VAKIF">VAKIF</option>
+                        <option value="DEVLET">Devlet</option>
+                        <option value="VAKIF">Vakıf</option>
                     </select>
                 </div>
                 <div class="col-md-2">
@@ -73,8 +73,8 @@
                                     </div>
                                     <div class="col-md-2">
                                         <select name="universityType" class="form-select form-select-sm">
-                                            <option value="DEVLET" selected="@(u.UniversityType == "DEVLET")">DEVLET</option>
-                                            <option value="VAKIF" selected="@(u.UniversityType == "VAKIF")">VAKIF</option>
+                                            <option value="DEVLET" selected="@(u.UniversityType == "DEVLET")">Devlet</option>
+                                            <option value="VAKIF" selected="@(u.UniversityType == "VAKIF")">Vakıf</option>
                                         </select>
                                     </div>
                                     <div class="col-md-3">
@@ -121,9 +121,9 @@
                 </div>
                 <div class="col-md-2 d-flex gap-1">
                     <select name="degreeLevel" class="form-select form-select-sm">
-                        <option value="LISANS">LISANS</option>
-                        <option value="ON_LISANS">ON_LISANS</option>
-                        <option value="LISANSUSTU">LISANSUSTU</option>
+                        <option value="LISANS">Lisans</option>
+                        <option value="ON_LISANS">Ön Lisans</option>
+                        <option value="LISANSUSTU">Lisansüstü</option>
                     </select>
                     <button type="submit" class="btn btn-sm btn-primary">Ekle</button>
                 </div>
@@ -148,7 +148,7 @@
                             <td class="ps-3">@d.UniversityName</td>
                             <td>@d.FacultyName</td>
                             <td class="fw-semibold">@d.DepartmentName</td>
-                            <td>@d.DegreeLevel</td>
+                            <td>@DisplayLabels.DegreeLevel(d.DegreeLevel)</td>
                             <td class="text-end pe-3">
                                 <form asp-action="DeleteDepartment" method="post">
                                     @Html.AntiForgeryToken()
@@ -166,25 +166,16 @@
     <!-- 3. KATEGORİ CRUD -->
     <div class="tab-pane fade" id="tabCat">
         <div class="uv-card p-3 mb-3">
-            <h6 class="fw-bold">Yeni Kategori / Alt Kategori Ekle (Öz-İlişkili 1:N)</h6>
+            <h6 class="fw-bold">Yeni Kategori Ekle</h6>
             <form asp-action="AddCategory" method="post" class="row g-2">
                 @Html.AntiForgeryToken()
                 <div class="col-md-3">
-                    <select name="parentCategoryId" class="form-select form-select-sm">
-                        <option value="">(Ana Kategori)</option>
-                        @foreach (var c in Model.Categories.Where(x => x.ParentCategoryId == null))
-                        {
-                            <option value="@c.CategoryId">Üst: @c.CategoryName</option>
-                        }
-                    </select>
-                </div>
-                <div class="col-md-3">
                     <input type="text" name="categoryName" class="form-control form-control-sm" placeholder="Kategori Adı" required />
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-3">
                     <input type="text" name="slug" class="form-control form-control-sm" placeholder="url-slug" required />
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-4">
                     <input type="text" name="description" class="form-control form-control-sm" placeholder="Açıklama" />
                 </div>
                 <div class="col-md-2 d-flex gap-1">
@@ -198,7 +189,7 @@
             <table class="table table-sm align-middle mb-0 small">
                 <thead class="table-light">
                     <tr>
-                        <th class="ps-3">Üst Kategori</th>
+                        <th class="ps-3">Slug</th>
                         <th>Kategori Güncelle</th>
                         <th class="text-end pe-3">Sil</th>
                     </tr>
@@ -207,7 +198,7 @@
                     @foreach (var c in Model.Categories)
                     {
                         <tr>
-                            <td class="ps-3 text-muted">@(c.ParentCategoryName ?? "—")</td>
+                            <td class="ps-3 text-muted"><code>@c.Slug</code></td>
                             <td>
                                 <form asp-action="UpdateCategory" method="post" class="row g-1 align-items-center">
                                     @Html.AntiForgeryToken()
@@ -259,7 +250,7 @@
                         <tr>
                             <td class="ps-3 fw-semibold">@@@u.Username</td>
                             <td>@u.Email</td>
-                            <td>@u.UniversityName — @u.DepartmentName</td>
+                            <td>@u.UniversityName - @u.DepartmentName</td>
                             <td class="fw-bold text-primary">@u.ReputationPoints</td>
                             <td>
                                 <form asp-action="UpdateUserRoleStatus" method="post" class="d-flex gap-1">

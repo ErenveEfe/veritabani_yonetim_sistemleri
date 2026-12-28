@@ -54,7 +54,7 @@ public class ProfileController : Controller
         }
 
         await _users.UpdateProfileAsync(User.GetUserId()!.Value, model);
-        TempData["Success"] = "1:1 öğrenci yaşam ve barınma profiliniz güncellendi.";
+        TempData["Success"] = "Profiliniz başarıyla güncellendi.";
         return RedirectToAction(nameof(Index));
     }
 }

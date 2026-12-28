@@ -5,6 +5,7 @@ Proje-RAPOR PUANLANDIRMA.pdf
 # .NET / Visual Studio / IDE gecici dosyalari ve yerel gizli ayarlar
 bin/
 obj/
+publish/
 .vs/
 *.user
 *.suo

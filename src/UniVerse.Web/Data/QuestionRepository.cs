@@ -30,8 +30,7 @@ public class QuestionRepository
             IsResolved = r.GetBoolean(13),
             VoteScore = r.GetInt32(14),
             AnswerCount = r.GetInt32(15),
-            Tags = r.IsDBNull(16) ? Array.Empty<string>() : r.GetFieldValue<string[]>(16),
-            CreatedAt = r.GetFieldValue<DateTimeOffset>(17)
+            CreatedAt = r.GetFieldValue<DateTimeOffset>(16)
         };
     }
 
@@ -40,21 +39,15 @@ public class QuestionRepository
     /// </summary>
     public async Task<List<QuestionFeedItem>> GetFeedAsync(
         string? scopeTab = null,
-        short? userCityId = null,
         int? userUniversityId = null,
-        int? userDepartmentId = null,
         short? categoryId = null)
     {
         var list = new List<QuestionFeedItem>();
         await using var conn = await _db.OpenConnectionAsync();
 
         var where = "WHERE status = 'PUBLISHED'";
-        if (scopeTab == "MY_CITY" && userCityId.HasValue)
-            where += " AND scope_type = 'CITY' AND target_city_id = @cityId";
-        else if (scopeTab == "MY_UNI" && userUniversityId.HasValue)
+        if (scopeTab == "MY_UNI" && userUniversityId.HasValue)
             where += " AND scope_type = 'UNIVERSITY' AND target_university_id = @uniId";
-        else if (scopeTab == "MY_DEPT" && userDepartmentId.HasValue)
-            where += " AND scope_type = 'DEPARTMENT' AND target_department_id = @deptId";
         else if (scopeTab == "GENERAL")
             where += " AND scope_type = 'GENERAL'";
         else if (scopeTab == "UNRESOLVED")
@@ -66,16 +59,14 @@ public class QuestionRepository
         var sql = $@"
             SELECT question_id, title, body_excerpt, scope_type, scope_label, category_id, category_name,
                    author_id, author_username, author_is_verified, author_university, author_city,
-                   view_count, is_resolved, vote_score, answer_count, tags, created_at
+                   view_count, is_resolved, vote_score, answer_count, created_at
             FROM vw_question_feed_detailed
             {where}
             ORDER BY created_at DESC
             LIMIT 40;";
 
         await using var cmd = new NpgsqlCommand(sql, conn);
-        if (userCityId.HasValue) cmd.Parameters.AddWithValue("cityId", userCityId.Value);
         if (userUniversityId.HasValue) cmd.Parameters.AddWithValue("uniId", userUniversityId.Value);
-        if (userDepartmentId.HasValue) cmd.Parameters.AddWithValue("deptId", userDepartmentId.Value);
         if (categoryId.HasValue) cmd.Parameters.AddWithValue("catId", categoryId.Value);
 
         await using var r = await cmd.ExecuteReaderAsync();
@@ -98,17 +89,14 @@ public class QuestionRepository
                    category_name, author_username, vote_score, answer_count,
                    is_resolved, created_at, relevance_rank
             FROM fn_search_questions(
-                @q, @scope, @cityId, @uniId, @deptId, @catId, @tagSlug, @onlyResolved, 50, 0
+                @q, @scope, @uniId, @catId, @onlyResolved, 50, 0
             );";
 
         await using var cmd = new NpgsqlCommand(sql, conn);
         cmd.Parameters.Add(new NpgsqlParameter("q", NpgsqlDbType.Text) { Value = string.IsNullOrWhiteSpace(f.Query) ? DBNull.Value : f.Query.Trim() });
         cmd.Parameters.Add(new NpgsqlParameter("scope", NpgsqlDbType.Varchar) { Value = string.IsNullOrWhiteSpace(f.ScopeType) ? DBNull.Value : f.ScopeType });
-        cmd.Parameters.Add(new NpgsqlParameter("cityId", NpgsqlDbType.Smallint) { Value = (object?)f.CityId ?? DBNull.Value });
         cmd.Parameters.Add(new NpgsqlParameter("uniId", NpgsqlDbType.Integer) { Value = (object?)f.UniversityId ?? DBNull.Value });
-        cmd.Parameters.Add(new NpgsqlParameter("deptId", NpgsqlDbType.Integer) { Value = (object?)f.DepartmentId ?? DBNull.Value });
         cmd.Parameters.Add(new NpgsqlParameter("catId", NpgsqlDbType.Smallint) { Value = (object?)f.CategoryId ?? DBNull.Value });
-        cmd.Parameters.Add(new NpgsqlParameter("tagSlug", NpgsqlDbType.Varchar) { Value = string.IsNullOrWhiteSpace(f.TagSlug) ? DBNull.Value : f.TagSlug.Trim() });
         cmd.Parameters.Add(new NpgsqlParameter("onlyResolved", NpgsqlDbType.Boolean) { Value = (object?)f.OnlyResolved ?? DBNull.Value });
 
         await using var r = await cmd.ExecuteReaderAsync();
@@ -151,9 +139,8 @@ public class QuestionRepository
                    fn_calculate_user_trust_level(q.author_id),
                    q.category_id, v.category_name, q.scope_type, v.scope_label,
                    q.title, q.body, q.view_count, q.is_resolved, q.status,
-                   v.vote_score, v.tags, q.created_at, q.updated_at,
-                   (SELECT vote_value FROM votes WHERE question_id = q.question_id AND voter_id = @viewerId LIMIT 1),
-                   EXISTS(SELECT 1 FROM question_bookmarks WHERE question_id = q.question_id AND user_id = @viewerId)
+                   v.vote_score, q.created_at,
+                   (SELECT vote_value FROM votes WHERE question_id = q.question_id AND voter_id = @viewerId LIMIT 1)
             FROM questions q
             JOIN vw_question_feed_detailed v ON v.question_id = q.question_id
             JOIN users u ON u.user_id = q.author_id
@@ -187,19 +174,16 @@ public class QuestionRepository
                 IsResolved = r.GetBoolean(14),
                 Status = r.GetString(15),
                 VoteScore = r.GetInt32(16),
-                Tags = r.IsDBNull(17) ? Array.Empty<string>() : r.GetFieldValue<string[]>(17),
-                CreatedAt = r.GetFieldValue<DateTimeOffset>(18),
-                UpdatedAt = r.GetFieldValue<DateTimeOffset>(19),
-                CurrentUserVote = r.IsDBNull(20) ? null : r.GetInt16(20),
-                IsBookmarked = !r.IsDBNull(21) && r.GetBoolean(21)
+                CreatedAt = r.GetFieldValue<DateTimeOffset>(17),
+                CurrentUserVote = r.IsDBNull(18) ? null : r.GetInt16(18)
             };
         }
 
-        // Cevaplar ve Alt Yanıtlar
+        // Cevaplar
         const string aSql = @"
             SELECT a.answer_id, a.question_id, a.author_id, u.username, u.is_edu_verified,
                    uni.university_name, fn_calculate_user_trust_level(a.author_id),
-                   a.parent_answer_id, a.body, a.is_accepted,
+                   a.body, a.is_accepted,
                    COALESCE((SELECT SUM(vote_value)::INTEGER FROM votes WHERE answer_id = a.answer_id), 0) AS net_score,
                    (SELECT vote_value FROM votes WHERE answer_id = a.answer_id AND voter_id = @viewerId LIMIT 1),
                    a.created_at
@@ -226,17 +210,16 @@ public class QuestionRepository
                     AuthorIsVerified = r.GetBoolean(4),
                     AuthorUniversity = r.GetString(5),
                     AuthorTrustLevel = r.GetString(6),
-                    ParentAnswerId = r.IsDBNull(7) ? null : r.GetInt64(7),
-                    Body = r.GetString(8),
-                    IsAccepted = r.GetBoolean(9),
-                    VoteScore = r.GetInt32(10),
-                    CurrentUserVote = r.IsDBNull(11) ? null : r.GetInt16(11),
-                    CreatedAt = r.GetFieldValue<DateTimeOffset>(12)
+                    Body = r.GetString(7),
+                    IsAccepted = r.GetBoolean(8),
+                    VoteScore = r.GetInt32(9),
+                    CurrentUserVote = r.IsDBNull(10) ? null : r.GetInt16(10),
+                    CreatedAt = r.GetFieldValue<DateTimeOffset>(11)
                 });
             }
         }
 
-        // Zayıf Varlık #1: question_revisions (Trigger ile otomatik arşivlenen sürüm geçmişi)
+        // Soru düzenleme geçmişi
         const string revSql = @"
             SELECT qr.revision_no, u.username, qr.old_title, qr.old_body, qr.edit_reason, qr.edited_at
             FROM question_revisions qr
@@ -264,36 +247,27 @@ public class QuestionRepository
     }
 
     /// <summary>
-    /// STORED PROCEDURE: sp_create_question_with_tags çağrısı.
+    /// STORED PROCEDURE: sp_create_question çağrısı.
     /// </summary>
-    public async Task<long> CreateWithTagsAsync(long authorId, CreateQuestionViewModel m)
+    public async Task<long> CreateQuestionAsync(long authorId, CreateQuestionViewModel m)
     {
-        var tags = string.IsNullOrWhiteSpace(m.TagsCsv)
-            ? Array.Empty<string>()
-            : m.TagsCsv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-        short? cityId = m.ScopeType == "CITY" ? m.TargetCityId : null;
         int? uniId = m.ScopeType == "UNIVERSITY" ? m.TargetUniversityId : null;
-        int? deptId = m.ScopeType == "DEPARTMENT" ? m.TargetDepartmentId : null;
 
         await using var conn = await _db.OpenConnectionAsync();
         await using var tx = await conn.BeginTransactionAsync();
 
         const string sql = @"
-            CALL sp_create_question_with_tags(
-                @authorId, @catId, @scope, @cityId, @uniId, @deptId, @title, @body, @tags, NULL
+            CALL sp_create_question(
+                @authorId, @catId, @scope, @uniId, @title, @body, NULL
             );";
 
         await using var cmd = new NpgsqlCommand(sql, conn, tx);
         cmd.Parameters.Add(new NpgsqlParameter("authorId", NpgsqlDbType.Bigint) { Value = authorId });
         cmd.Parameters.Add(new NpgsqlParameter("catId", NpgsqlDbType.Smallint) { Value = m.CategoryId });
         cmd.Parameters.Add(new NpgsqlParameter("scope", NpgsqlDbType.Varchar) { Value = m.ScopeType });
-        cmd.Parameters.Add(new NpgsqlParameter("cityId", NpgsqlDbType.Smallint) { Value = (object?)cityId ?? DBNull.Value });
         cmd.Parameters.Add(new NpgsqlParameter("uniId", NpgsqlDbType.Integer) { Value = (object?)uniId ?? DBNull.Value });
-        cmd.Parameters.Add(new NpgsqlParameter("deptId", NpgsqlDbType.Integer) { Value = (object?)deptId ?? DBNull.Value });
         cmd.Parameters.Add(new NpgsqlParameter("title", NpgsqlDbType.Varchar) { Value = m.Title.Trim() });
         cmd.Parameters.Add(new NpgsqlParameter("body", NpgsqlDbType.Text) { Value = m.Body.Trim() });
-        cmd.Parameters.Add(new NpgsqlParameter("tags", NpgsqlDbType.Array | NpgsqlDbType.Text) { Value = tags });
 
         var newId = Convert.ToInt64(await cmd.ExecuteScalarAsync());
         await tx.CommitAsync();
@@ -301,7 +275,7 @@ public class QuestionRepository
     }
 
     /// <summary>
-    /// Soru güncelleme — PostgreSQL tarafında trg_log_question_revision Trigger'ını otomatik ateşler!
+    /// Soru güncelleme (önceki sürüm tetikleyici ile kaydedilir).
     /// </summary>
     public async Task<bool> UpdateQuestionAsync(EditQuestionViewModel m, long actorId, bool isModeratorOrAdmin)
     {
@@ -332,16 +306,15 @@ public class QuestionRepository
         return await cmd.ExecuteNonQueryAsync() > 0;
     }
 
-    public async Task AddAnswerAsync(long questionId, long authorId, string body, long? parentAnswerId)
+    public async Task AddAnswerAsync(long questionId, long authorId, string body)
     {
         await using var conn = await _db.OpenConnectionAsync();
         const string sql = @"
-            INSERT INTO answers (question_id, author_id, parent_answer_id, body)
-            VALUES (@qId, @authorId, @parentId, @body);";
+            INSERT INTO answers (question_id, author_id, body)
+            VALUES (@qId, @authorId, @body);";
         await using var cmd = new NpgsqlCommand(sql, conn);
         cmd.Parameters.AddWithValue("qId", questionId);
         cmd.Parameters.AddWithValue("authorId", authorId);
-        cmd.Parameters.AddWithValue("parentId", (object?)parentAnswerId ?? DBNull.Value);
         cmd.Parameters.AddWithValue("body", body.Trim());
         await cmd.ExecuteNonQueryAsync();
     }
@@ -382,8 +355,7 @@ public class QuestionRepository
     }
 
     /// <summary>
-    /// Oylama işlemi — trg_validate_vote_rules, trg_vote_reputation_effect ve
-    /// trg_sync_user_reputation_and_badges tetikleyicilerini çalıştırır!
+    /// Oylama ekler, yönünü değiştirir veya geri çeker.
     /// </summary>
     public async Task CastOrToggleVoteAsync(long voterId, long? questionId, long? answerId, short voteValue)
     {
@@ -452,24 +424,6 @@ public class QuestionRepository
             await tx.RollbackAsync();
             throw;
         }
-    }
-
-    public async Task<bool> ToggleBookmarkAsync(long userId, long questionId)
-    {
-        await using var conn = await _db.OpenConnectionAsync();
-        await using var delCmd = new NpgsqlCommand(
-            "DELETE FROM question_bookmarks WHERE user_id = @uId AND question_id = @qId;", conn);
-        delCmd.Parameters.AddWithValue("uId", userId);
-        delCmd.Parameters.AddWithValue("qId", questionId);
-        var deleted = await delCmd.ExecuteNonQueryAsync();
-        if (deleted > 0) return false;
-
-        await using var insCmd = new NpgsqlCommand(
-            "INSERT INTO question_bookmarks (user_id, question_id) VALUES (@uId, @qId) ON CONFLICT DO NOTHING;", conn);
-        insCmd.Parameters.AddWithValue("uId", userId);
-        insCmd.Parameters.AddWithValue("qId", questionId);
-        await insCmd.ExecuteNonQueryAsync();
-        return true;
     }
 
     /// <summary>

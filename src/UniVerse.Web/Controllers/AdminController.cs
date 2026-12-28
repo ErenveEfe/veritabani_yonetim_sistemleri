@@ -28,19 +28,18 @@ public class AdminController : Controller
             Universities = await _lookups.GetUniversitiesAsync(),
             Departments = await _lookups.GetDepartmentsAsync(),
             Categories = await _lookups.GetCategoriesAsync(),
-            Users = await _users.GetAllUsersForAdminAsync(),
-            Badges = await _lookups.GetAllBadgesAsync()
+            Users = await _users.GetAllUsersForAdminAsync()
         };
         return View(vm);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddUniversity(short cityId, string universityName, string universityType, string emailDomain, short? foundedYear)
+    public async Task<IActionResult> AddUniversity(short cityId, string universityName, string universityType, string emailDomain)
     {
         try
         {
-            await _lookups.AddUniversityAsync(cityId, universityName, universityType, emailDomain, foundedYear);
+            await _lookups.AddUniversityAsync(cityId, universityName, universityType, emailDomain);
             TempData["Success"] = $"'{universityName}' üniversitesi başarıyla eklendi.";
         }
         catch (PostgresException ex)
@@ -77,7 +76,7 @@ public class AdminController : Controller
         }
         catch (PostgresException ex) when (ex.SqlState == "23503")
         {
-            TempData["Error"] = "Referans Bütünlüğü Koruması (ON DELETE RESTRICT): Bu üniversiteye bağlı bölümler veya sorular bulunduğu için silinemez.";
+            TempData["Error"] = "Bu üniversiteye bağlı bölümler veya sorular bulunduğu için silinemez.";
         }
         return RedirectToAction(nameof(Index));
     }
@@ -109,18 +108,18 @@ public class AdminController : Controller
         }
         catch (PostgresException ex) when (ex.SqlState == "23503")
         {
-            TempData["Error"] = "Referans Bütünlüğü Koruması (ON DELETE RESTRICT): Bu bölüme kayıtlı öğrenciler bulunduğu için silinemez.";
+            TempData["Error"] = "Bu bölüme kayıtlı öğrenciler bulunduğu için silinemez.";
         }
         return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddCategory(short? parentCategoryId, string categoryName, string slug, string? description, short displayOrder)
+    public async Task<IActionResult> AddCategory(string categoryName, string slug, string? description, short displayOrder)
     {
         try
         {
-            await _lookups.AddCategoryAsync(parentCategoryId, categoryName, slug, description, displayOrder);
+            await _lookups.AddCategoryAsync(categoryName, slug, description, displayOrder);
             TempData["Success"] = $"'{categoryName}' kategorisi eklendi.";
         }
         catch (PostgresException ex)
@@ -157,7 +156,7 @@ public class AdminController : Controller
         }
         catch (PostgresException ex) when (ex.SqlState == "23503")
         {
-            TempData["Error"] = "Referans Bütünlüğü Koruması (ON DELETE RESTRICT): Bu kategoride yayınlanmış sorular bulunduğu için silinemez.";
+            TempData["Error"] = "Bu kategoride yayınlanmış sorular bulunduğu için silinemez.";
         }
         return RedirectToAction(nameof(Index));
     }
